@@ -28,10 +28,12 @@ public class BiomeSourceOtchim extends BiomeSource {
     ).apply(instance, BiomeSourceOtchim::new));
 
     // Configuration (identical to the 1.12.2 BiomeProviderOtchim)
-    private static final int GRID_SIZE = 3000;        // cell size; guarantees >1000 blocks between islands
-    private static final double BASE_RADIUS = 1000.0; // minimal island radius
+    // Tuning (2026-12-20, by user request): islands ~3x smaller and ~5x more
+    // frequent than the 1.12.2 original (radius 1000, 10% of cells).
+    private static final int GRID_SIZE = 3000;        // cell size
+    private static final double BASE_RADIUS = 333.0;  // minimal island radius (1.12.2: 1000)
     private static final double NOISE_SCALE = 0.03;   // noise scale for organic borders
-    private static final double NOISE_AMP = 100.0;    // border distortion amplitude
+    private static final double NOISE_AMP = 33.0;     // border distortion amplitude (1.12.2: 100)
     private static final double JITTER_RANGE = 150.0; // island center jitter inside a cell
 
     private final HolderSet<Biome> islandBiomes;
@@ -119,8 +121,8 @@ public class BiomeSourceOtchim extends BiomeSource {
                 h = (h ^ (h >>> 13)) * 0x5bd1e995L;
                 h = h ^ (h >>> 15);
 
-                // 10% chance for a cell to become an island
-                if (Math.abs(h) % 10 != 0) continue;
+                // 50% chance for a cell to become an island (1.12.2: 10%)
+                if (Math.abs(h) % 2 != 0) continue;
 
                 // cell center + random jitter
                 double cx = cellX * GRID_SIZE + GRID_SIZE / 2.0;
