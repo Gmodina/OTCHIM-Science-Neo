@@ -1,0 +1,5 @@
+{
+  "type": "otchim_science:mana_ore",
+  "biomes": "#minecraft:is_overworld",
+  "features": "otchim_science:mana_ore"
+}

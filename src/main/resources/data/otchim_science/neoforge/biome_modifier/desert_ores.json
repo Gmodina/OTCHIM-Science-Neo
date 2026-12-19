@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "minecraft:desert",
+  "features": [
+    "otchim_science:desert_coal_ore",
+    "otchim_science:desert_iron_ore",
+    "otchim_science:desert_mana_ore"
+  ],
+  "step": "underground_ores"
+}

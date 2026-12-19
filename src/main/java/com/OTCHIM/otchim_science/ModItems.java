@@ -17,6 +17,12 @@ public final class ModItems {
      */
     public static final DeferredItem<Item> ARCANIUM_INGOT = ITEMS.registerSimpleItem("arcanium_ingot");
 
+    /**
+     * Block item for the mana ore stub (Stage 2 worldgen validation).
+     */
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> MANA_ORE =
+            ITEMS.registerSimpleBlockItem("mana_ore", ModBlocks.MANA_ORE);
+
     private ModItems() {
     }
 }
