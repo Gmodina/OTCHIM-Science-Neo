@@ -1,0 +1,20 @@
+{
+  "beam_gun_fire": {
+    "sounds": ["otchim_science:beam_gun_fire"]
+  },
+  "beam_hit_entity": {
+    "sounds": ["otchim_science:beam_hit_entity"]
+  },
+  "beam_hit_block": {
+    "sounds": ["otchim_science:beam_hit_block"]
+  },
+  "implode": {
+    "sounds": ["otchim_science:implode"]
+  },
+  "beam_melt": {
+    "sounds": ["otchim_science:beam_melt1"]
+  },
+  "gravity_well": {
+    "sounds": ["otchim_science:gravity_well"]
+  }
+}

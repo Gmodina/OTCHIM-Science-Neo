@@ -19,8 +19,10 @@ public final class ModCreativeTabs {
                     .title(Component.translatable("itemGroup.otchim_science"))
                     .icon(() -> new ItemStack(ModItems.ARCANIUM_INGOT.get()))
                     .displayItems((parameters, output) -> {
-                        // Stage 1: stub icon item only. Real content is added in Stages 3-4.
                         output.accept(ModItems.ARCANIUM_INGOT.get());
+                        output.accept(ModItems.MANA_ORE.get());
+                        output.accept(ModItems.GRAVITONIUM_BLOCK.get());
+                        output.accept(ModItems.GRAVITONIUM_ROD.get());
                     })
                     .build());
 
