@@ -1,11 +1,16 @@
 package com.OTCHIM.otchim_science;
 
 import com.mojang.logging.LogUtils;
+import com.OTCHIM.otchim_science.config.InfuserConfig;
+import com.OTCHIM.otchim_science.mana.ManaManager;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.fml.loading.FMLPaths;
 import org.slf4j.Logger;
+
+import java.nio.file.Path;
 
 /**
  * Main mod entry point for OTCHIM Science on NeoForge 1.21.1.
@@ -26,8 +31,11 @@ public class OtchimScience {
             "otchim_science:mana_ore"
     };
 
+    /** 1.12.2 config file names (format preserved). */
+    public static final String MANA_CONFIG_FILE = "otchim_science_mana_config.cfg";
+
     public OtchimScience(IEventBus modEventBus, ModContainer modContainer) {
-        // Stage 1: registry scaffolds only. Content is added stage by stage.
+        // Registries
         ModBlocks.BLOCKS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModFluids.FLUID_TYPES.register(modEventBus);
@@ -43,13 +51,25 @@ public class OtchimScience {
         ModBiomeModifiers.BIOME_MODIFIERS.register(modEventBus);
         ModBiomeModifiers.BIOME_MODIFIER_SERIALIZERS.register(modEventBus);
 
+        // NeoForge capabilities (energy / item handlers)
+        modEventBus.addListener(ModCapabilities::register);
+
         modEventBus.addListener(this::commonSetup);
 
         LOGGER.info("OTCHIM Science {} initializing on NeoForge 1.21.1", Reference.VERSION);
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
-        // Stage 6: brewing recipes, network-independent setup, etc.
-        // (Kept as the future home for FMLCommonSetupEvent work that is not registry related.)
+        event.enqueueWork(() -> {
+            Path configDir = FMLPaths.CONFIGDIR.get();
+
+            // Global biome mana config (format preserved from 1.12.2).
+            // Values are filled from the real biome registry on server start
+            // (see ManaConfigEvents) because biome tags are not bound yet here.
+            ManaManager.init(configDir.resolve(MANA_CONFIG_FILE));
+
+            // Mana Infuser recipes config (.cfg format preserved)
+            InfuserConfig.init(configDir);
+        });
     }
 }

@@ -1,12 +1,15 @@
 package com.OTCHIM.otchim_science;
 
 import com.OTCHIM.otchim_science.block.BlockAnthracene;
+import com.OTCHIM.otchim_science.block.BlockCooler;
 import com.OTCHIM.otchim_science.block.BlockCreativeManaSource;
 import com.OTCHIM.otchim_science.block.BlockCreativeWire;
 import com.OTCHIM.otchim_science.block.BlockGravitoniumBlock;
 import com.OTCHIM.otchim_science.block.BlockGravitoniumRod;
+import com.OTCHIM.otchim_science.block.BlockManaInfuser;
 import com.OTCHIM.otchim_science.block.BlockManaOre;
 import com.OTCHIM.otchim_science.block.BlockManaReceiver;
+import com.OTCHIM.otchim_science.block.BlockManaTemperer;
 import com.OTCHIM.otchim_science.block.BlockSylvariumWire;
 import com.OTCHIM.otchim_science.block.BlockTar;
 import net.minecraft.world.level.block.Block;
@@ -98,6 +101,26 @@ public final class ModBlocks {
             () -> new BlockManaReceiver(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .strength(-1.0F, 6000000.0F)));
+
+    // ---- Stage 3 machines ----
+
+    /** Port of 1.12.2 {@code BlockCooler} (cooling module for the infuser). */
+    public static final DeferredBlock<BlockCooler> COOLER = BLOCKS.register("cooler",
+            () -> new BlockCooler(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(3.0F, 5.0F)));
+
+    /** Port of 1.12.2 {@code BlockManaInfuser} (mana infuser). */
+    public static final DeferredBlock<BlockManaInfuser> MANA_INFUSER = BLOCKS.register("mana_infuser",
+            () -> new BlockManaInfuser(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(3.0F, 5.0F)));
+
+    /** Port of 1.12.2 {@code BlockManaTemperer} (mana temperer). */
+    public static final DeferredBlock<BlockManaTemperer> MANA_TEMPERER = BLOCKS.register("mana_temperer",
+            () -> new BlockManaTemperer(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(5.0F, 10.0F)));
 
     private ModBlocks() {
     }

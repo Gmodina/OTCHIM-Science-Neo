@@ -1,0 +1,31 @@
+package com.OTCHIM.otchim_science;
+
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+
+/**
+ * Block entity capabilities (NeoForge 1.21.1): energy and item handlers.
+ */
+public final class ModCapabilities {
+
+    public static void register(RegisterCapabilitiesEvent event) {
+        // Cooler: energy input + item handler proxied to the adjacent infuser
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.COOLER.get(),
+                (be, side) -> be.getEnergyStorage(side));
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.COOLER.get(),
+                (be, side) -> be.getItemHandler(side));
+
+        // Mana Infuser: side-aware item handler (input from top/sides, output from bottom)
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.MANA_INFUSER.get(),
+                (be, side) -> be.getItemHandler(side));
+
+        // Mana Temperer: receive-only energy + inventory
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ModBlockEntities.MANA_TEMPERER.get(),
+                (be, side) -> be.getEnergyStorage(side));
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.MANA_TEMPERER.get(),
+                (be, side) -> be.getInventory());
+    }
+
+    private ModCapabilities() {
+    }
+}

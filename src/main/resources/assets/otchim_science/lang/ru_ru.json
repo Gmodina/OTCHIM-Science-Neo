@@ -13,5 +13,8 @@
   "block.otchim_science.sylvarium_wire": "Сильвариевый Провод",
   "block.otchim_science.creative_wire": "Творческий Провод",
   "block.otchim_science.creative_mana_source": "Творческий Источник Маны",
-  "block.otchim_science.mana_receiver": "Приёмник Маны"
+  "block.otchim_science.mana_receiver": "Приёмник Маны",
+  "block.otchim_science.cooler": "Охлаждающий Модуль",
+  "block.otchim_science.mana_infuser": "Эфирный Наполнитель",
+  "block.otchim_science.mana_temperer": "Мана-Закальщик"
 }

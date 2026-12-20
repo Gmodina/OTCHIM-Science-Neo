@@ -26,6 +26,9 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.CHARCOAL_TAR_BUCKET.get());
                         output.accept(ModItems.LIQUID_ANTHRACENE_BUCKET.get());
                         output.accept(ModItems.SYLVARIUM_WIRE.get());
+                        output.accept(ModItems.COOLER.get());
+                        output.accept(ModItems.MANA_INFUSER.get());
+                        output.accept(ModItems.MANA_TEMPERER.get());
                     })
                     .build());
 

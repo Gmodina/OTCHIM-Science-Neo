@@ -47,6 +47,14 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> MANA_RECEIVER =
             ITEMS.registerSimpleBlockItem("mana_receiver", ModBlocks.MANA_RECEIVER);
 
+    // ---- Stage 3 machines block items ----
+    public static final DeferredItem<BlockItem> COOLER =
+            ITEMS.registerSimpleBlockItem("cooler", ModBlocks.COOLER);
+    public static final DeferredItem<BlockItem> MANA_INFUSER =
+            ITEMS.registerSimpleBlockItem("mana_infuser", ModBlocks.MANA_INFUSER);
+    public static final DeferredItem<BlockItem> MANA_TEMPERER =
+            ITEMS.registerSimpleBlockItem("mana_temperer", ModBlocks.MANA_TEMPERER);
+
     private ModItems() {
     }
 }

@@ -1,8 +1,11 @@
 package com.OTCHIM.otchim_science;
 
+import com.OTCHIM.otchim_science.tile.TileCooler;
 import com.OTCHIM.otchim_science.tile.TileCreativeManaSource;
 import com.OTCHIM.otchim_science.tile.TileCreativeWire;
+import com.OTCHIM.otchim_science.tile.TileManaInfuser;
 import com.OTCHIM.otchim_science.tile.TileManaReceiver;
+import com.OTCHIM.otchim_science.tile.TileManaTemperer;
 import com.OTCHIM.otchim_science.tile.TileSylvariumWire;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -31,6 +34,19 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TileManaReceiver>> MANA_RECEIVER =
             BLOCK_ENTITY_TYPES.register("mana_receiver", () -> BlockEntityType.Builder
                     .of(TileManaReceiver::new, ModBlocks.MANA_RECEIVER.get()).build(null));
+
+    // ---- Stage 3 machines ----
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TileCooler>> COOLER =
+            BLOCK_ENTITY_TYPES.register("cooler", () -> BlockEntityType.Builder
+                    .of(TileCooler::new, ModBlocks.COOLER.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TileManaInfuser>> MANA_INFUSER =
+            BLOCK_ENTITY_TYPES.register("mana_infuser", () -> BlockEntityType.Builder
+                    .of(TileManaInfuser::new, ModBlocks.MANA_INFUSER.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TileManaTemperer>> MANA_TEMPERER =
+            BLOCK_ENTITY_TYPES.register("mana_temperer", () -> BlockEntityType.Builder
+                    .of(TileManaTemperer::new, ModBlocks.MANA_TEMPERER.get()).build(null));
 
     private ModBlockEntities() {
     }

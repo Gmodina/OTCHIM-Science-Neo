@@ -13,5 +13,8 @@
   "block.otchim_science.sylvarium_wire": "Sylvarium Wire",
   "block.otchim_science.creative_wire": "Creative Wire",
   "block.otchim_science.creative_mana_source": "Creative Mana Source",
-  "block.otchim_science.mana_receiver": "Mana Receiver"
+  "block.otchim_science.mana_receiver": "Mana Receiver",
+  "block.otchim_science.cooler": "Cooler Module",
+  "block.otchim_science.mana_infuser": "Mana Infuser",
+  "block.otchim_science.mana_temperer": "Mana Temperer"
 }
