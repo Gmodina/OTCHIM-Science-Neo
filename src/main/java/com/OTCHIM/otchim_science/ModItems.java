@@ -37,6 +37,16 @@ public final class ModItems {
             () -> new BucketItem(ModFluids.LIQUID_ANTHRACENE.get(),
                     new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
 
+    // ---- Stage 3 wires / mana network block items ----
+    public static final DeferredItem<BlockItem> SYLVARIUM_WIRE =
+            ITEMS.registerSimpleBlockItem("sylvarium_wire", ModBlocks.SYLVARIUM_WIRE);
+    public static final DeferredItem<BlockItem> CREATIVE_WIRE =
+            ITEMS.registerSimpleBlockItem("creative_wire", ModBlocks.CREATIVE_WIRE);
+    public static final DeferredItem<BlockItem> CREATIVE_MANA_SOURCE =
+            ITEMS.registerSimpleBlockItem("creative_mana_source", ModBlocks.CREATIVE_MANA_SOURCE);
+    public static final DeferredItem<BlockItem> MANA_RECEIVER =
+            ITEMS.registerSimpleBlockItem("mana_receiver", ModBlocks.MANA_RECEIVER);
+
     private ModItems() {
     }
 }

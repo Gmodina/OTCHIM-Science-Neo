@@ -1,0 +1,18 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "otchim_science:block/sylvarium_wire",
+    "wire": "otchim_science:block/sylvarium_wire"
+  },
+  "elements": [
+    {
+      "from": [4, 4, 4], "to": [12, 12, 12],
+      "faces": {
+        "down":  { "texture": "#wire" }, "up":    { "texture": "#wire" },
+        "north": { "texture": "#wire" }, "south": { "texture": "#wire" },
+        "west":  { "texture": "#wire" }, "east":  { "texture": "#wire" }
+      }
+    }
+  ]
+}

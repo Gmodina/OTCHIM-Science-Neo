@@ -1,0 +1,16 @@
+{
+  "multipart": [
+    { "when": { "facing": "north" }, "apply": { "model": "otchim_science:block/wire_core" } },
+    { "when": { "facing": "east"  }, "apply": { "model": "otchim_science:block/wire_core", "y": 90 } },
+    { "when": { "facing": "south" }, "apply": { "model": "otchim_science:block/wire_core", "y": 180 } },
+    { "when": { "facing": "west"  }, "apply": { "model": "otchim_science:block/wire_core", "y": 270 } },
+
+    { "when": { "north": "true" }, "apply": { "model": "otchim_science:block/wire_arm_north" } },
+    { "when": { "east":  "true" }, "apply": { "model": "otchim_science:block/wire_arm_north", "y": 90 } },
+    { "when": { "south": "true" }, "apply": { "model": "otchim_science:block/wire_arm_north", "y": 180 } },
+    { "when": { "west":  "true" }, "apply": { "model": "otchim_science:block/wire_arm_north", "y": 270 } },
+
+    { "when": { "up":   "true" }, "apply": { "model": "otchim_science:block/wire_arm_up" } },
+    { "when": { "down": "true" }, "apply": { "model": "otchim_science:block/wire_arm_down" } }
+  ]
+}

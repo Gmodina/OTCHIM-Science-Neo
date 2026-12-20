@@ -25,6 +25,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.GRAVITONIUM_ROD.get());
                         output.accept(ModItems.CHARCOAL_TAR_BUCKET.get());
                         output.accept(ModItems.LIQUID_ANTHRACENE_BUCKET.get());
+                        output.accept(ModItems.SYLVARIUM_WIRE.get());
                     })
                     .build());
 

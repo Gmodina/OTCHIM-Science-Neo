@@ -1,9 +1,13 @@
 package com.OTCHIM.otchim_science;
 
 import com.OTCHIM.otchim_science.block.BlockAnthracene;
+import com.OTCHIM.otchim_science.block.BlockCreativeManaSource;
+import com.OTCHIM.otchim_science.block.BlockCreativeWire;
 import com.OTCHIM.otchim_science.block.BlockGravitoniumBlock;
 import com.OTCHIM.otchim_science.block.BlockGravitoniumRod;
 import com.OTCHIM.otchim_science.block.BlockManaOre;
+import com.OTCHIM.otchim_science.block.BlockManaReceiver;
+import com.OTCHIM.otchim_science.block.BlockSylvariumWire;
 import com.OTCHIM.otchim_science.block.BlockTar;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -66,6 +70,34 @@ public final class ModBlocks {
                     .noLootTable()
                     .liquid()
                     .sound(SoundType.EMPTY)));
+
+    // ---- Stage 3 wires / mana network ----
+
+    /** Port of 1.12.2 {@code BlockSylvariumWire} (mana wire, connections in blockstate). */
+    public static final DeferredBlock<BlockSylvariumWire> SYLVARIUM_WIRE = BLOCKS.register("sylvarium_wire",
+            () -> new BlockSylvariumWire(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(1.5F, 5.0F)
+                    .noOcclusion()));
+
+    /** Port of 1.12.2 {@code BlockCreativeWire} (creative-only wire, unbreakable). */
+    public static final DeferredBlock<BlockCreativeWire> CREATIVE_WIRE = BLOCKS.register("creative_wire",
+            () -> new BlockCreativeWire(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(-1.0F, 6000000.0F)
+                    .noOcclusion()));
+
+    /** Port of 1.12.2 {@code BlockCreativeManaSource} (creative-only infinite mana source). */
+    public static final DeferredBlock<BlockCreativeManaSource> CREATIVE_MANA_SOURCE = BLOCKS.register("creative_mana_source",
+            () -> new BlockCreativeManaSource(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(-1.0F, 6000000.0F)));
+
+    /** Port of 1.12.2 {@code BlockManaReceiver} (infinite mana sink with stats). */
+    public static final DeferredBlock<BlockManaReceiver> MANA_RECEIVER = BLOCKS.register("mana_receiver",
+            () -> new BlockManaReceiver(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(-1.0F, 6000000.0F)));
 
     private ModBlocks() {
     }

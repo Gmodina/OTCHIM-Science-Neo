@@ -9,5 +9,9 @@
   "item.otchim_science.charcoal_tar_bucket": "Ведро древесноугольной смолы",
   "item.otchim_science.liquid_anthracene_bucket": "Ведро жидкого антрацена",
   "fluid_type.otchim_science.charcoal_tar": "Древесноугольная смола",
-  "fluid_type.otchim_science.liquid_anthracene": "Жидкий антрацен"
+  "fluid_type.otchim_science.liquid_anthracene": "Жидкий антрацен",
+  "block.otchim_science.sylvarium_wire": "Сильвариевый Провод",
+  "block.otchim_science.creative_wire": "Творческий Провод",
+  "block.otchim_science.creative_mana_source": "Творческий Источник Маны",
+  "block.otchim_science.mana_receiver": "Приёмник Маны"
 }

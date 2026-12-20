@@ -9,5 +9,9 @@
   "item.otchim_science.charcoal_tar_bucket": "Charcoal Tar Bucket",
   "item.otchim_science.liquid_anthracene_bucket": "Liquid Anthracene Bucket",
   "fluid_type.otchim_science.charcoal_tar": "Charcoal Tar",
-  "fluid_type.otchim_science.liquid_anthracene": "Liquid Anthracene"
+  "fluid_type.otchim_science.liquid_anthracene": "Liquid Anthracene",
+  "block.otchim_science.sylvarium_wire": "Sylvarium Wire",
+  "block.otchim_science.creative_wire": "Creative Wire",
+  "block.otchim_science.creative_mana_source": "Creative Mana Source",
+  "block.otchim_science.mana_receiver": "Mana Receiver"
 }
