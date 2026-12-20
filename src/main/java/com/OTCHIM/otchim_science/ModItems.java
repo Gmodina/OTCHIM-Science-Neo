@@ -1,7 +1,9 @@
 package com.OTCHIM.otchim_science;
 
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -26,6 +28,14 @@ public final class ModItems {
             ITEMS.registerSimpleBlockItem("gravitonium_block", ModBlocks.GRAVITONIUM_BLOCK);
     public static final DeferredItem<BlockItem> GRAVITONIUM_ROD =
             ITEMS.registerSimpleBlockItem("gravitonium_rod", ModBlocks.GRAVITONIUM_ROD);
+
+    // ---- Stage 3 fluid buckets ----
+    public static final DeferredItem<BucketItem> CHARCOAL_TAR_BUCKET = ITEMS.register("charcoal_tar_bucket",
+            () -> new BucketItem(ModFluids.CHARCOAL_TAR.get(),
+                    new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
+    public static final DeferredItem<BucketItem> LIQUID_ANTHRACENE_BUCKET = ITEMS.register("liquid_anthracene_bucket",
+            () -> new BucketItem(ModFluids.LIQUID_ANTHRACENE.get(),
+                    new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
 
     private ModItems() {
     }

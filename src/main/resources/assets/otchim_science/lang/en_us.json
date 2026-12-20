@@ -3,5 +3,11 @@
   "item.otchim_science.arcanium_ingot": "Arcanium Ingot",
   "block.otchim_science.mana_ore": "Mana Ore",
   "block.otchim_science.gravitonium_block": "Gravitonium Block",
-  "block.otchim_science.gravitonium_rod": "Gravitonium Rod"
+  "block.otchim_science.gravitonium_rod": "Gravitonium Rod",
+  "block.otchim_science.charcoal_tar": "Charcoal Tar",
+  "block.otchim_science.liquid_anthracene": "Liquid Anthracene",
+  "item.otchim_science.charcoal_tar_bucket": "Charcoal Tar Bucket",
+  "item.otchim_science.liquid_anthracene_bucket": "Liquid Anthracene Bucket",
+  "fluid_type.otchim_science.charcoal_tar": "Charcoal Tar",
+  "fluid_type.otchim_science.liquid_anthracene": "Liquid Anthracene"
 }

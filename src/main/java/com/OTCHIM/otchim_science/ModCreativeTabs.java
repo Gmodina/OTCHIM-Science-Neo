@@ -23,6 +23,8 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.MANA_ORE.get());
                         output.accept(ModItems.GRAVITONIUM_BLOCK.get());
                         output.accept(ModItems.GRAVITONIUM_ROD.get());
+                        output.accept(ModItems.CHARCOAL_TAR_BUCKET.get());
+                        output.accept(ModItems.LIQUID_ANTHRACENE_BUCKET.get());
                     })
                     .build());
 

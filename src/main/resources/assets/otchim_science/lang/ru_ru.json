@@ -3,5 +3,11 @@
   "item.otchim_science.arcanium_ingot": "Слиток Аркания",
   "block.otchim_science.mana_ore": "Руда Мана-Кристаллов",
   "block.otchim_science.gravitonium_block": "Гравитониевый Блок",
-  "block.otchim_science.gravitonium_rod": "Гравитониевый Стержень"
+  "block.otchim_science.gravitonium_rod": "Гравитониевый Стержень",
+  "block.otchim_science.charcoal_tar": "Древесноугольная смола",
+  "block.otchim_science.liquid_anthracene": "Жидкий антрацен",
+  "item.otchim_science.charcoal_tar_bucket": "Ведро древесноугольной смолы",
+  "item.otchim_science.liquid_anthracene_bucket": "Ведро жидкого антрацена",
+  "fluid_type.otchim_science.charcoal_tar": "Древесноугольная смола",
+  "fluid_type.otchim_science.liquid_anthracene": "Жидкий антрацен"
 }
