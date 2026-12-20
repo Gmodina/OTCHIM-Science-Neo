@@ -1,5 +1,6 @@
 package com.OTCHIM.otchim_science.block;
 
+import com.OTCHIM.otchim_science.ModBlocks;
 import com.OTCHIM.otchim_science.mana.IManaConsumer;
 import com.OTCHIM.otchim_science.mana.IManaSource;
 import com.OTCHIM.otchim_science.tile.TileSylvariumWire;
@@ -95,8 +96,11 @@ public class BlockSylvariumWire extends Block implements EntityBlock {
         if (block instanceof BlockSylvariumWire) {
             return true;
         }
-        // TODO (Stage 3 multiblock part): also connect to ModBlocks.LIVING_STEEL and ModBlocks.SYLWARIUM_TUBES
-        // machines: mana sources / consumers
+        // extractor structure elements (living steel and tubes have no mana BE)
+        if (block == ModBlocks.LIVING_STEEL.get() || block == ModBlocks.SYLVARIUM_TUBES.get()) {
+            return true;
+        }
+        // machines: extractor core, creative source, receiver, temperer
         BlockEntity te = level.getBlockEntity(pos);
         return te instanceof IManaSource || te instanceof IManaConsumer;
     }

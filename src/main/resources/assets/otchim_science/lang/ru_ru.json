@@ -16,5 +16,16 @@
   "block.otchim_science.mana_receiver": "Приёмник Маны",
   "block.otchim_science.cooler": "Охлаждающий Модуль",
   "block.otchim_science.mana_infuser": "Эфирный Наполнитель",
-  "block.otchim_science.mana_temperer": "Мана-Закальщик"
+  "block.otchim_science.mana_temperer": "Мана-Закальщик",
+  "block.otchim_science.living_steel_block": "Блок Живой Стали",
+  "block.otchim_science.sylvarium_tubes": "Сильвариевые трубки",
+  "block.otchim_science.extractor_core": "Ядро Экстрактора",
+  "block.otchim_science.chaos_node": "Узел Хаоса",
+  "item.otchim_science.chaosium_shard": "Осколок Хаосия",
+  "effect.otchim_science.chaos_vision": "Взгляд в Прошлое",
+  "death.attack.chrono_decay": "%1$s умер от старости",
+  "death.attack.chrono_decay.1": "%1$s не выдержал бремени лет и рассыпался в прах",
+  "death.attack.chrono_decay.2": "%1$s был стерт хроно-частицами в пыль",
+  "death.attack.chrono_decay.3": "%1$s превратился в древний прах",
+  "death.attack.chrono_decay.4": "%1$s почувствовал, как время забрало своё"
 }

@@ -1,5 +1,6 @@
 package com.OTCHIM.otchim_science;
 
+import com.OTCHIM.otchim_science.items.ItemChaosium;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
@@ -54,6 +55,20 @@ public final class ModItems {
             ITEMS.registerSimpleBlockItem("mana_infuser", ModBlocks.MANA_INFUSER);
     public static final DeferredItem<BlockItem> MANA_TEMPERER =
             ITEMS.registerSimpleBlockItem("mana_temperer", ModBlocks.MANA_TEMPERER);
+
+    // ---- Stage 3 multiblock extractor + chaos node ----
+    public static final DeferredItem<BlockItem> LIVING_STEEL =
+            ITEMS.registerSimpleBlockItem("living_steel_block", ModBlocks.LIVING_STEEL);
+    public static final DeferredItem<BlockItem> SYLVARIUM_TUBES =
+            ITEMS.registerSimpleBlockItem("sylvarium_tubes", ModBlocks.SYLVARIUM_TUBES);
+    public static final DeferredItem<BlockItem> EXTRACTOR_CORE =
+            ITEMS.registerSimpleBlockItem("extractor_core", ModBlocks.EXTRACTOR_CORE);
+    public static final DeferredItem<BlockItem> CHAOS_NODE =
+            ITEMS.registerSimpleBlockItem("chaos_node", ModBlocks.CHAOS_NODE);
+
+    /** Port of 1.12.2 {@code ItemChaosium} (id {@code chaosium_shard}, stack size 16). */
+    public static final DeferredItem<ItemChaosium> CHAOSIUM_SHARD = ITEMS.register("chaosium_shard",
+            () -> new ItemChaosium(new Item.Properties().stacksTo(16)));
 
     private ModItems() {
     }

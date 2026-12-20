@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "otchim_science:block/extractor_core"
+    }
+  }
+}

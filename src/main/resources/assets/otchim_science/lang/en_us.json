@@ -16,5 +16,16 @@
   "block.otchim_science.mana_receiver": "Mana Receiver",
   "block.otchim_science.cooler": "Cooler Module",
   "block.otchim_science.mana_infuser": "Mana Infuser",
-  "block.otchim_science.mana_temperer": "Mana Temperer"
+  "block.otchim_science.mana_temperer": "Mana Temperer",
+  "block.otchim_science.living_steel_block": "Living Steel Block",
+  "block.otchim_science.sylvarium_tubes": "Sylvarium Tubes",
+  "block.otchim_science.extractor_core": "Extractor Core",
+  "block.otchim_science.chaos_node": "Chaos Node",
+  "item.otchim_science.chaosium_shard": "Chaosium Shard",
+  "effect.otchim_science.chaos_vision": "Glimpse into the Past",
+  "death.attack.chrono_decay": "%1$s died of old age",
+  "death.attack.chrono_decay.1": "%1$s couldn't bear the weight of years and turned to dust",
+  "death.attack.chrono_decay.2": "%1$s was erased into dust by chrono-particles",
+  "death.attack.chrono_decay.3": "%1$s turned into ancient dust",
+  "death.attack.chrono_decay.4": "%1$s felt time taking its toll"
 }

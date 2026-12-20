@@ -63,8 +63,20 @@ public final class DesertOreFilter {
 
     public static boolean isOreLike(String blockId) {
         String lower = blockId.toLowerCase(Locale.ROOT);
-        return lower.contains("ore") || lower.contains("cluster")
-                || lower.contains("deposit") || lower.contains("crystal");
+        // Never filter our own blocks (e.g. extractor_core contains "ore" as a
+        // substring of "core"); our mana_ore is handled by the whitelist.
+        if (lower.startsWith("otchim_science:")) {
+            return false;
+        }
+        // Match "ore" only as a whole id segment: coal_ore, deepslate_iron_ore,
+        // ore_tin, but NOT extractor_core / core / more_blocks.
+        String path = lower.substring(lower.indexOf(':') + 1);
+        for (String token : path.split("_")) {
+            if (token.equals("ore")) {
+                return true;
+            }
+        }
+        return path.contains("cluster") || path.contains("deposit") || path.contains("crystal");
     }
 
     private static boolean isOreLike(Block block) {

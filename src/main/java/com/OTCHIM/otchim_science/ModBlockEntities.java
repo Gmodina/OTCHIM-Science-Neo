@@ -1,8 +1,11 @@
 package com.OTCHIM.otchim_science;
 
+import com.OTCHIM.otchim_science.tile.TileChaosNode;
 import com.OTCHIM.otchim_science.tile.TileCooler;
 import com.OTCHIM.otchim_science.tile.TileCreativeManaSource;
 import com.OTCHIM.otchim_science.tile.TileCreativeWire;
+import com.OTCHIM.otchim_science.tile.TileExtractorCore;
+import com.OTCHIM.otchim_science.tile.TileExtractorPort;
 import com.OTCHIM.otchim_science.tile.TileManaInfuser;
 import com.OTCHIM.otchim_science.tile.TileManaReceiver;
 import com.OTCHIM.otchim_science.tile.TileManaTemperer;
@@ -47,6 +50,19 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TileManaTemperer>> MANA_TEMPERER =
             BLOCK_ENTITY_TYPES.register("mana_temperer", () -> BlockEntityType.Builder
                     .of(TileManaTemperer::new, ModBlocks.MANA_TEMPERER.get()).build(null));
+
+    // ---- Stage 3 multiblock extractor + chaos node ----
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TileExtractorCore>> EXTRACTOR_CORE =
+            BLOCK_ENTITY_TYPES.register("extractor_core", () -> BlockEntityType.Builder
+                    .of(TileExtractorCore::new, ModBlocks.EXTRACTOR_CORE.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TileExtractorPort>> EXTRACTOR_PORT =
+            BLOCK_ENTITY_TYPES.register("extractor_port", () -> BlockEntityType.Builder
+                    .of(TileExtractorPort::new, ModBlocks.LIVING_STEEL.get(), ModBlocks.SYLVARIUM_TUBES.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TileChaosNode>> CHAOS_NODE =
+            BLOCK_ENTITY_TYPES.register("chaos_node", () -> BlockEntityType.Builder
+                    .of(TileChaosNode::new, ModBlocks.CHAOS_NODE.get()).build(null));
 
     private ModBlockEntities() {
     }

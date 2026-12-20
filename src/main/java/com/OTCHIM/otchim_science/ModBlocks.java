@@ -1,15 +1,19 @@
 package com.OTCHIM.otchim_science;
 
 import com.OTCHIM.otchim_science.block.BlockAnthracene;
+import com.OTCHIM.otchim_science.block.BlockChaosNode;
 import com.OTCHIM.otchim_science.block.BlockCooler;
 import com.OTCHIM.otchim_science.block.BlockCreativeManaSource;
 import com.OTCHIM.otchim_science.block.BlockCreativeWire;
+import com.OTCHIM.otchim_science.block.BlockExtractorCore;
 import com.OTCHIM.otchim_science.block.BlockGravitoniumBlock;
 import com.OTCHIM.otchim_science.block.BlockGravitoniumRod;
+import com.OTCHIM.otchim_science.block.BlockLivingSteel;
 import com.OTCHIM.otchim_science.block.BlockManaInfuser;
 import com.OTCHIM.otchim_science.block.BlockManaOre;
 import com.OTCHIM.otchim_science.block.BlockManaReceiver;
 import com.OTCHIM.otchim_science.block.BlockManaTemperer;
+import com.OTCHIM.otchim_science.block.BlockSylvariumTubes;
 import com.OTCHIM.otchim_science.block.BlockSylvariumWire;
 import com.OTCHIM.otchim_science.block.BlockTar;
 import net.minecraft.world.level.block.Block;
@@ -121,6 +125,37 @@ public final class ModBlocks {
             () -> new BlockManaTemperer(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .strength(5.0F, 10.0F)));
+
+    // ---- Stage 3 multiblock extractor + chaos node ----
+
+    /** Port of 1.12.2 {@code BlockLivingSteel} (extractor casing, holds TileExtractorPort). */
+    public static final DeferredBlock<BlockLivingSteel> LIVING_STEEL = BLOCKS.register("living_steel_block",
+            () -> new BlockLivingSteel(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(5.0F, 10.0F)
+                    .sound(SoundType.METAL)));
+
+    /** Port of 1.12.2 {@code BlockSylvariumTubes} (extractor inner block, holds TileExtractorPort). */
+    public static final DeferredBlock<BlockSylvariumTubes> SYLVARIUM_TUBES = BLOCKS.register("sylvarium_tubes",
+            () -> new BlockSylvariumTubes(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(3.0F, 6.0F)
+                    .sound(SoundType.METAL)));
+
+    /** Port of 1.12.2 {@code BlockExtractorCore} (multiblock controller). */
+    public static final DeferredBlock<BlockExtractorCore> EXTRACTOR_CORE = BLOCKS.register("extractor_core",
+            () -> new BlockExtractorCore(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(10.0F, 20.0F)
+                    .sound(SoundType.METAL)));
+
+    /** Port of 1.12.2 {@code BlockChaosNode} (unbreakable, light level 3 = 0.2 in 1.12). */
+    public static final DeferredBlock<BlockChaosNode> CHAOS_NODE = BLOCKS.register("chaos_node",
+            () -> new BlockChaosNode(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .strength(-1.0F, 6000000.0F)
+                    .lightLevel(state -> 3)
+                    .sound(SoundType.STONE)));
 
     private ModBlocks() {
     }

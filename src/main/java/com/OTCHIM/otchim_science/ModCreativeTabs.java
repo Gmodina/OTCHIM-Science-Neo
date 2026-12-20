@@ -29,6 +29,11 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.COOLER.get());
                         output.accept(ModItems.MANA_INFUSER.get());
                         output.accept(ModItems.MANA_TEMPERER.get());
+                        output.accept(ModItems.LIVING_STEEL.get());
+                        output.accept(ModItems.SYLVARIUM_TUBES.get());
+                        output.accept(ModItems.EXTRACTOR_CORE.get());
+                        output.accept(ModItems.CHAOS_NODE.get());
+                        output.accept(ModItems.CHAOSIUM_SHARD.get());
                     })
                     .build());
 

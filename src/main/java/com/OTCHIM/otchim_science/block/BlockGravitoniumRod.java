@@ -1,20 +1,22 @@
 package com.OTCHIM.otchim_science.block;
 
+import com.OTCHIM.otchim_science.multiblock.ExtractorInteraction;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Port of 1.12.2 {@code BlockGravitoniumRod}: a thin vertical rod (6..10 px, full height).
- *
- * <p>Stage 3: shape/collision ported. The 1.12.2 right-click hook into
- * {@code ExtractorInteraction.handleRightClick} (extractor core validation)
- * is wired later in Stage 3 together with the multiblock package.</p>
+ * Right-click triggers the extractor core validation ({@link ExtractorInteraction}).
  */
 public class BlockGravitoniumRod extends Block {
     public static final MapCodec<BlockGravitoniumRod> CODEC = simpleCodec(BlockGravitoniumRod::new);
@@ -39,5 +41,12 @@ public class BlockGravitoniumRod extends Block {
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return ROD_SHAPE;
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+        return ExtractorInteraction.handleRightClick(level, pos, player)
+                ? InteractionResult.sidedSuccess(level.isClientSide)
+                : InteractionResult.PASS;
     }
 }

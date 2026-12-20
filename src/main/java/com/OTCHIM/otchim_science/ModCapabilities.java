@@ -24,6 +24,13 @@ public final class ModCapabilities {
                 (be, side) -> be.getEnergyStorage(side));
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.MANA_TEMPERER.get(),
                 (be, side) -> be.getInventory());
+
+        // Extractor core: insert-only TNT fuel handler (extraction forbidden)
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.EXTRACTOR_CORE.get(),
+                (be, side) -> be.getFuelInputHandler());
+        // Extractor casing/tubes: proxy the core's fuel handler while the structure is valid
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.EXTRACTOR_PORT.get(),
+                (be, side) -> be.getItemHandler(side));
     }
 
     private ModCapabilities() {
