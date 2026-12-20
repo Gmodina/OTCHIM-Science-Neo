@@ -31,6 +31,11 @@ public final class ModCapabilities {
         // Extractor casing/tubes: proxy the core's fuel handler while the structure is valid
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.EXTRACTOR_PORT.get(),
                 (be, side) -> be.getItemHandler(side));
+
+        // Lead Case: single-slot chaosium shard container stored in a data component
+        event.registerItem(Capabilities.ItemHandler.ITEM,
+                (stack, ctx) -> com.OTCHIM.otchim_science.items.ItemLeadCase.getHandler(stack),
+                ModItems.LEAD_CASE.get());
     }
 
     private ModCapabilities() {

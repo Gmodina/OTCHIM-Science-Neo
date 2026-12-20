@@ -38,6 +38,7 @@ public class OtchimScience {
         // Registries
         ModBlocks.BLOCKS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
+        ModDataComponents.COMPONENTS.register(modEventBus);
         ModFluids.FLUID_TYPES.register(modEventBus);
         ModFluids.FLUIDS.register(modEventBus);
         ModSounds.SOUND_EVENTS.register(modEventBus);

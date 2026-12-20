@@ -4,6 +4,8 @@ import com.OTCHIM.otchim_science.ModDamageTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -15,10 +17,6 @@ import java.util.List;
  * Port of 1.12.2 {@code items/ItemChaosium} (registry id {@code chaosium_shard},
  * stack size 16): the Chaosium Shard. Ages items in the carrier's inventory and
  * damages the carrier with chrono-decay when more than 4 shards are held.
- *
- * <p>Stage 3: the chrono-decay damage is ported. The item aging branch that
- * needs {@code ItemLeadCase} and {@code ItemSylvariumIngot} (coated sylarium)
- * is completed in Stage 4 together with those items.</p>
  */
 public class ItemChaosium extends Item {
 
@@ -34,9 +32,55 @@ public class ItemChaosium extends Item {
         int count = stack.getCount();
 
         // 1. ITEM AGING (every 20 seconds / 400 ticks)
-        // TODO Stage 4: implement once ItemLeadCase / ItemSylvariumIngot exist.
         if (level.getGameTime() % 400 == 0) {
-            // aging is completed together with the Stage 4 items
+            // Chance: base 5% + 5% per shard in the stack (1 = 10%, 16 = 85%)
+            float chance = Math.min(1.0f, 0.05f + (count * 0.05f));
+            Inventory inventory = player.getInventory();
+
+            for (int i = 0; i < inventory.getContainerSize(); i++) {
+                ItemStack invStack = inventory.getItem(i);
+
+                // Skip empty slots, chaosium itself and the lead case
+                if (invStack.isEmpty()
+                        || invStack.getItem() instanceof ItemChaosium
+                        || invStack.getItem() instanceof ItemLeadCase) {
+                    continue;
+                }
+
+                // Coated / clean sylvarium: one ingot at a time turns into the coated variant
+                if (invStack.getItem() instanceof ItemSylvariumIngot) {
+                    if (ItemSylvariumIngot.isCoated(invStack)) {
+                        continue; // Ag3Kh film is fully immune
+                    }
+                    if (level.random.nextFloat() < chance) {
+                        ItemStack coated = invStack.copyWithCount(1);
+                        ItemSylvariumIngot.setCoated(coated, true);
+                        invStack.shrink(1);
+                        if (invStack.isEmpty()) {
+                            inventory.setItem(i, coated);
+                        } else {
+                            inventory.setItem(i, invStack);
+                            mergeOrAddToInventory(player, coated);
+                        }
+                    }
+                    continue; // no standard aging for sylvarium
+                }
+
+                if (level.random.nextFloat() < chance) {
+                    if (invStack.isDamageableItem()) {
+                        // Wear 10 durability; if it breaks, the item turns to dust
+                        invStack.setDamageValue(invStack.getDamageValue() + 10);
+                        if (invStack.getDamageValue() > invStack.getMaxDamage()) {
+                            invStack.shrink(1);
+                        }
+                        inventory.setItem(i, invStack);
+                    } else {
+                        // Items without durability are simply destroyed
+                        invStack.shrink(1);
+                        inventory.setItem(i, invStack);
+                    }
+                }
+            }
         }
 
         // 2. DAMAGE (if there are more than 4 shards in the stack)
@@ -48,6 +92,49 @@ public class ItemChaosium extends Item {
             if (level.getGameTime() % damageInterval == 0) {
                 player.hurt(level.damageSources().source(ModDamageTypes.CHRONO_DECAY), 5.5F);
             }
+        }
+    }
+
+    /**
+     * Tries to merge the stack into existing stacks of the same item/components,
+     * then into empty slots, and drops the remainder if the inventory is full.
+     */
+    private static void mergeOrAddToInventory(Player player, ItemStack toAdd) {
+        Inventory inventory = player.getInventory();
+
+        // 1. Existing stacks of the same item with matching components
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            if (toAdd.isEmpty()) {
+                return;
+            }
+            ItemStack invStack = inventory.getItem(i);
+            if (!invStack.isEmpty()
+                    && ItemStack.isSameItemSameComponents(invStack, toAdd)
+                    && invStack.getCount() < invStack.getMaxStackSize()) {
+                int space = invStack.getMaxStackSize() - invStack.getCount();
+                int toMove = Math.min(space, toAdd.getCount());
+                invStack.grow(toMove);
+                toAdd.shrink(toMove);
+                inventory.setItem(i, invStack);
+            }
+        }
+
+        // 2. Empty slots
+        if (!toAdd.isEmpty()) {
+            for (int i = 0; i < inventory.getContainerSize(); i++) {
+                if (toAdd.isEmpty()) {
+                    return;
+                }
+                if (inventory.getItem(i).isEmpty()) {
+                    inventory.setItem(i, toAdd.copy());
+                    toAdd.setCount(0);
+                }
+            }
+        }
+
+        // 3. Inventory full — drop the remainder
+        if (!toAdd.isEmpty()) {
+            player.drop(toAdd, false);
         }
     }
 

@@ -1,5 +1,6 @@
 package com.OTCHIM.otchim_science;
 
+import com.OTCHIM.otchim_science.items.ItemManaCrystal;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -19,7 +20,27 @@ public final class ModCreativeTabs {
                     .title(Component.translatable("itemGroup.otchim_science"))
                     .icon(() -> new ItemStack(ModItems.ARCANIUM_INGOT.get()))
                     .displayItems((parameters, output) -> {
+                        // ---- Stage 4: items ----
                         output.accept(ModItems.ARCANIUM_INGOT.get());
+                        output.accept(ModItems.ETHEROMETER.get());
+                        output.accept(ModItems.ANTHRACENE.get());
+                        output.accept(ModItems.AETHER_CARBON.get());
+                        output.accept(ModItems.LIVING_STEEL_INGOT.get());
+                        output.accept(ModItems.SYLVARIUM_INGOT.get());
+                        output.accept(ModItems.CHAOSIUM_SHARD.get());
+                        output.accept(ModItems.BEAM_AMMO.get());
+                        output.accept(ModItems.LUMINIUM_BULLET.get());
+                        output.accept(ModItems.PENDANT_CASE.get());
+                        output.accept(ModItems.SMALL_MANA_BATTERY.get());
+                        output.accept(ModItems.MEDIUM_MANA_BATTERY.get());
+                        output.accept(ModItems.LARGE_MANA_BATTERY.get());
+                        output.accept(ModItems.LEAD_CASE.get());
+                        // Mana crystals: three variants (min / mid / max flux)
+                        output.accept(ItemManaCrystal.createCrystal(ItemManaCrystal.MIN_FLUX));
+                        output.accept(ItemManaCrystal.createCrystal((ItemManaCrystal.MIN_FLUX + ItemManaCrystal.MAX_FLUX) / 2));
+                        output.accept(ItemManaCrystal.createCrystal(ItemManaCrystal.MAX_FLUX));
+
+                        // ---- Stage 3: blocks ----
                         output.accept(ModItems.MANA_ORE.get());
                         output.accept(ModItems.GRAVITONIUM_BLOCK.get());
                         output.accept(ModItems.GRAVITONIUM_ROD.get());
@@ -33,7 +54,6 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.SYLVARIUM_TUBES.get());
                         output.accept(ModItems.EXTRACTOR_CORE.get());
                         output.accept(ModItems.CHAOS_NODE.get());
-                        output.accept(ModItems.CHAOSIUM_SHARD.get());
                     })
                     .build());
 
