@@ -21,16 +21,22 @@ public final class ModCreativeTabs {
                     .icon(() -> new ItemStack(ModItems.ARCANIUM_INGOT.get()))
                     .displayItems((parameters, output) -> {
                         // ---- Stage 4: items ----
+                        output.accept(ModItems.BEAM_GUN.get());
                         output.accept(ModItems.ARCANIUM_INGOT.get());
                         output.accept(ModItems.ETHEROMETER.get());
                         output.accept(ModItems.ANTHRACENE.get());
                         output.accept(ModItems.AETHER_CARBON.get());
+                        output.accept(ModItems.GRAVITONIUM_INGOT.get());
+                        output.accept(ModItems.GRAVITONIUM_BOOTS.get());
                         output.accept(ModItems.LIVING_STEEL_INGOT.get());
                         output.accept(ModItems.SYLVARIUM_INGOT.get());
                         output.accept(ModItems.CHAOSIUM_SHARD.get());
                         output.accept(ModItems.BEAM_AMMO.get());
                         output.accept(ModItems.LUMINIUM_BULLET.get());
+                        output.accept(ModItems.LUMINIUM.get());
                         output.accept(ModItems.PENDANT_CASE.get());
+                        output.accept(ModItems.GRAVITY_PENDANT.get());
+                        output.accept(ModItems.GRAVITY_WELL_AMULET.get());
                         output.accept(ModItems.SMALL_MANA_BATTERY.get());
                         output.accept(ModItems.MEDIUM_MANA_BATTERY.get());
                         output.accept(ModItems.LARGE_MANA_BATTERY.get());

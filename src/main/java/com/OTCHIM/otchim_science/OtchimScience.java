@@ -37,6 +37,8 @@ public class OtchimScience {
     public OtchimScience(IEventBus modEventBus, ModContainer modContainer) {
         // Registries
         ModBlocks.BLOCKS.register(modEventBus);
+        // Armor materials must be registered before items that reference them
+        ModMaterials.ARMOR_MATERIALS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModDataComponents.COMPONENTS.register(modEventBus);
         ModFluids.FLUID_TYPES.register(modEventBus);

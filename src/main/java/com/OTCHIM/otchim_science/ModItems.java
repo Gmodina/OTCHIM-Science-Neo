@@ -4,16 +4,24 @@ import com.OTCHIM.otchim_science.items.ItemAetherCarbon;
 import com.OTCHIM.otchim_science.items.ItemAnthracene;
 import com.OTCHIM.otchim_science.items.ItemArcanium;
 import com.OTCHIM.otchim_science.items.ItemBeamAmmo;
+import com.OTCHIM.otchim_science.items.ItemBeamGun;
+import com.OTCHIM.otchim_science.items.ItemBlockGravitonium;
 import com.OTCHIM.otchim_science.items.ItemChaosium;
 import com.OTCHIM.otchim_science.items.ItemEtherometer;
+import com.OTCHIM.otchim_science.items.ItemGravitonium;
+import com.OTCHIM.otchim_science.items.ItemGravitoniumBoots;
+import com.OTCHIM.otchim_science.items.ItemGravityPendant;
+import com.OTCHIM.otchim_science.items.ItemGravityWellAmulet;
 import com.OTCHIM.otchim_science.items.ItemLeadCase;
 import com.OTCHIM.otchim_science.items.ItemLivingSteel;
+import com.OTCHIM.otchim_science.items.ItemLuminium;
 import com.OTCHIM.otchim_science.items.ItemLuminiumBullet;
 import com.OTCHIM.otchim_science.items.ItemManaBattery;
 import com.OTCHIM.otchim_science.items.ItemManaCrystal;
 import com.OTCHIM.otchim_science.items.ItemPendantCase;
 import com.OTCHIM.otchim_science.items.ItemSylvariumIngot;
 import com.OTCHIM.otchim_science.items.ItemUnknown;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
@@ -63,11 +71,39 @@ public final class ModItems {
     public static final DeferredItem<ItemChaosium> CHAOSIUM_SHARD = ITEMS.register("chaosium_shard",
             () -> new ItemChaosium(new Item.Properties().stacksTo(16)));
 
+    // ---- Stage 4, batch 2: items with custom entities / behaviour ----
+
+    /** Port of 1.12.2 {@code ItemBeamGun} (id {@code beamgun}, 560 durability). */
+    public static final DeferredItem<ItemBeamGun> BEAM_GUN = ITEMS.register("beamgun",
+            () -> new ItemBeamGun(new Item.Properties().stacksTo(1).durability(560)));
+
+    /** Port of 1.12.2 {@code ItemGravitonium} (id {@code gravitonium_ingot}, stack size 1). */
+    public static final DeferredItem<ItemGravitonium> GRAVITONIUM_INGOT = ITEMS.register("gravitonium_ingot",
+            () -> new ItemGravitonium(new Item.Properties().stacksTo(1)));
+
+    /** Port of 1.12.2 {@code ItemLuminium} (id {@code luminium}, stack size 64). */
+    public static final DeferredItem<ItemLuminium> LUMINIUM = ITEMS.register("luminium",
+            () -> new ItemLuminium(new Item.Properties().stacksTo(64)));
+
+    /** Port of 1.12.2 {@code ItemGravitoniumBoots} (id {@code gravitonium_boots}, 2048 durability). */
+    public static final DeferredItem<ItemGravitoniumBoots> GRAVITONIUM_BOOTS = ITEMS.register("gravitonium_boots",
+            () -> new ItemGravitoniumBoots(ModMaterials.GRAVITONIUM, ArmorItem.Type.BOOTS,
+                    new Item.Properties().durability(2048)));
+
+    /** Port of 1.12.2 {@code ItemGravityPendant} (id {@code gravity_pendant}, Curios necklace). */
+    public static final DeferredItem<ItemGravityPendant> GRAVITY_PENDANT = ITEMS.register("gravity_pendant",
+            () -> new ItemGravityPendant(new Item.Properties().stacksTo(1)));
+
+    /** Port of 1.12.2 {@code ItemGravityWellAmulet} (id {@code gravity_well_amulet}, Curios necklace). */
+    public static final DeferredItem<ItemGravityWellAmulet> GRAVITY_WELL_AMULET = ITEMS.register("gravity_well_amulet",
+            () -> new ItemGravityWellAmulet(new Item.Properties().stacksTo(1)));
+
     // ---- Stage 3 block items ----
     public static final DeferredItem<BlockItem> MANA_ORE =
             ITEMS.registerSimpleBlockItem("mana_ore", ModBlocks.MANA_ORE);
-    public static final DeferredItem<BlockItem> GRAVITONIUM_BLOCK =
-            ITEMS.registerSimpleBlockItem("gravitonium_block", ModBlocks.GRAVITONIUM_BLOCK);
+    /** Port of 1.12.2 {@code ItemBlockGravitonium}: dropped block becomes a heavy custom item entity. */
+    public static final DeferredItem<ItemBlockGravitonium> GRAVITONIUM_BLOCK = ITEMS.register("gravitonium_block",
+            () -> new ItemBlockGravitonium(ModBlocks.GRAVITONIUM_BLOCK.get(), new Item.Properties().stacksTo(64)));
     public static final DeferredItem<BlockItem> GRAVITONIUM_ROD =
             ITEMS.registerSimpleBlockItem("gravitonium_rod", ModBlocks.GRAVITONIUM_ROD);
 
