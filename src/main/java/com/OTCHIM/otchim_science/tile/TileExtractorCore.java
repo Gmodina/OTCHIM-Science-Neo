@@ -232,6 +232,19 @@ public class TileExtractorCore extends TileMultiblockController
         super.setRemoved();
     }
 
+    /**
+     * {@code setRemoved} is NOT called for ordinary block entities when the
+     * chunk unloads, so without this hook the extractor keeps its stale
+     * {@link ManaManager} bonus registration after re-entering the world
+     * (the etherometer then shows the base biome value forever).
+     */
+    @Override
+    public void onChunkUnloaded() {
+        unregisterFromZone();
+        unregisterBonus();
+        super.onChunkUnloaded();
+    }
+
     private void registerBonus() {
         if (!bonusRegistered && level != null) {
             ManaManager.registerBonusProvider(level, this);

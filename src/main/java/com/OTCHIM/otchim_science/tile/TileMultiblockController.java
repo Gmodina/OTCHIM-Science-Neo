@@ -104,6 +104,10 @@ public abstract class TileMultiblockController extends BlockEntity {
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        structureValid = tag.getBoolean("structureValid");
+        // Never trust the saved flag: a reloaded controller must re-validate on
+        // its first tick so that onStructureFormed() (bonus/zone registration)
+        // runs again after a world reload or a chunk unload/reload.
+        structureValid = false;
+        validationCooldown = 0;
     }
 }

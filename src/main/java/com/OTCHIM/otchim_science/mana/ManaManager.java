@@ -158,6 +158,17 @@ public final class ManaManager {
         }
     }
 
+    /**
+     * Drops all registered providers. Called when the server stops: the maps
+     * are static and would otherwise keep stale block entities from the
+     * previous world session (and could return stale bonuses on re-entry).
+     */
+    public static void clearBonusProviders() {
+        synchronized (BONUS_PROVIDERS) {
+            BONUS_PROVIDERS.clear();
+        }
+    }
+
     /** Removes a previously registered provider. */
     public static void unregisterBonusProvider(Level level, IManaBonusProvider provider) {
         synchronized (BONUS_PROVIDERS) {

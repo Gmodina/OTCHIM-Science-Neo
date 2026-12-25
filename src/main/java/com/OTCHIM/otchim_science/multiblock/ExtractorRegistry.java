@@ -35,6 +35,10 @@ public class ExtractorRegistry {
     public static BlockPos tryRegister(Level level, BlockPos pos, BiomeBounds bounds) {
         var dim = level.dimension();
 
+        // Re-registration of the same core (e.g. after a chunk reload): drop our
+        // own stale entry first, otherwise the core would compete with itself.
+        active.removeIf(re -> re.dimension.equals(dim) && re.pos.equals(pos));
+
         for (RegisteredExtractor re : active) {
             if (!re.dimension.equals(dim)) continue;
 
