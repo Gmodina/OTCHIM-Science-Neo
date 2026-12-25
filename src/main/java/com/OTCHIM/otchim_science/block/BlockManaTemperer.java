@@ -1,7 +1,9 @@
 package com.OTCHIM.otchim_science.block;
 
+import com.OTCHIM.otchim_science.gui.ManaTempererMenu;
 import com.OTCHIM.otchim_science.tile.TileManaTemperer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -48,7 +50,10 @@ public class BlockManaTemperer extends Block implements EntityBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-        // TODO Stage 5: open the Mana Temperer menu
+        if (!level.isClientSide && player instanceof ServerPlayer serverPlayer
+                && level.getBlockEntity(pos) instanceof TileManaTemperer temperer) {
+            ManaTempererMenu.open(serverPlayer, temperer);
+        }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 

@@ -269,6 +269,13 @@ public class TileManaInfuser extends BlockEntity {
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        // Full NBT so the client block entity (used by the GUI) is in sync;
+        // the default implementation returns an empty tag.
+        return saveWithoutMetadata(registries);
+    }
+
     // ------------------------------------------------------------------ NBT
 
     @Override

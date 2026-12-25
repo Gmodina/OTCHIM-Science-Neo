@@ -1,6 +1,8 @@
 package com.OTCHIM.otchim_science.items;
 
 import com.OTCHIM.otchim_science.ModDataComponents;
+import com.OTCHIM.otchim_science.gui.LeadCaseMenu;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
@@ -15,7 +17,7 @@ import net.neoforged.neoforge.items.ItemStackHandler;
  *
  * <p>1.21.1: the content is stored in the {@code lead_case_content} data
  * component; the item handler capability is registered in
- * {@code ModCapabilities}. The GUI is ported in Stage 5.</p>
+ * {@code ModCapabilities}. Right-click opens {@link LeadCaseMenu}.</p>
  */
 public class ItemLeadCase extends Item {
 
@@ -26,8 +28,8 @@ public class ItemLeadCase extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (!level.isClientSide) {
-            // TODO Stage 5: open the Lead Case GUI (ContainerLeadCase)
+        if (!level.isClientSide && player instanceof ServerPlayer serverPlayer) {
+            LeadCaseMenu.open(serverPlayer, hand);
         }
         return InteractionResultHolder.success(stack);
     }

@@ -1,9 +1,11 @@
 package com.OTCHIM.otchim_science.multiblock;
 
 import com.OTCHIM.otchim_science.client.StructureHologram;
+import com.OTCHIM.otchim_science.gui.ExtractorMenu;
 import com.OTCHIM.otchim_science.tile.TileExtractorCore;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
@@ -83,9 +85,10 @@ public class ExtractorInteraction {
             return true;
         }
 
-        // === STRUCTURE IS VALID ===
-        // TODO Stage 5: open the Extractor GUI (MenuType + NetworkHooks.openScreen)
-        player.sendSystemMessage(Component.literal("§aСтруктура экстрактора собрана и работает."));
+        // === STRUCTURE IS VALID -> OPEN GUI ===
+        if (player instanceof ServerPlayer serverPlayer) {
+            ExtractorMenu.open(serverPlayer, corePos);
+        }
         return true;
     }
 }

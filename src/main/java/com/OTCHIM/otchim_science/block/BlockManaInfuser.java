@@ -1,7 +1,9 @@
 package com.OTCHIM.otchim_science.block;
 
+import com.OTCHIM.otchim_science.gui.ManaInfuserMenu;
 import com.OTCHIM.otchim_science.tile.TileManaInfuser;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -42,7 +44,10 @@ public class BlockManaInfuser extends Block implements EntityBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-        // TODO Stage 5: open the Mana Infuser menu
+        if (!level.isClientSide && player instanceof ServerPlayer serverPlayer
+                && level.getBlockEntity(pos) instanceof TileManaInfuser infuser) {
+            ManaInfuserMenu.open(serverPlayer, infuser);
+        }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 

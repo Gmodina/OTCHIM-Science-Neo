@@ -50,5 +50,13 @@
   "death.attack.chrono_decay.1": "%1$s couldn't bear the weight of years and turned to dust",
   "death.attack.chrono_decay.2": "%1$s was erased into dust by chrono-particles",
   "death.attack.chrono_decay.3": "%1$s turned into ancient dust",
-  "death.attack.chrono_decay.4": "%1$s felt time taking its toll"
+  "death.attack.chrono_decay.4": "%1$s felt time taking its toll",
+  "container.otchim_science.mana_infuser": "Mana Infuser",
+  "container.otchim_science.mana_temperer": "Mana Temperer",
+  "container.otchim_science.extractor": "Mana Extractor",
+  "container.otchim_science.lead_case": "Lead Case",
+  "gui.otchim_science.potentiometer": "Power Regulator",
+  "key.categories.otchim_science": "OTCHIM Science",
+  "key.otchim_science.opengui": "Open Power Regulator (beam gun)",
+  "key.otchim_science.gravitywell": "Activate Gravity Well"
 }

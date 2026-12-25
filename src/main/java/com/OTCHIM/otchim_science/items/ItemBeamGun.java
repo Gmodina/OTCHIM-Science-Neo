@@ -101,6 +101,18 @@ public class ItemBeamGun extends Item {
         saveTag(stack, tag);
     }
 
+    /** Current power setting in percent (0..100; 0 when never set, as in 1.12.2). */
+    public static int getPower(ItemStack stack) {
+        return getTag(stack).getInt(TAG_POWER);
+    }
+
+    /** Stores the power setting (sent by the potentiometer GUI, clamped to 0..100). */
+    public static void setPower(ItemStack stack, int power) {
+        CompoundTag tag = getTag(stack);
+        tag.putInt(TAG_POWER, Math.max(0, Math.min(100, power)));
+        saveTag(stack, tag);
+    }
+
     private boolean isAmmo(ItemStack stack) {
         return !stack.isEmpty() && (stack.getItem() instanceof ItemBeamAmmo || stack.getItem() instanceof ItemLuminiumBullet);
     }
@@ -474,10 +486,13 @@ public class ItemBeamGun extends Item {
     }
 
     /**
-     * Stage 5: opens the potentiometer GUI when holding the beam gun
-     * (replaces 1.12.2 {@code GuiPotentiometer} direct screen opening).
+     * Opens the potentiometer dial when holding the beam gun (old
+     * {@code GuiPotentiometer}). Only does anything on the client; the
+     * client-only class is resolved lazily, so this is safe on a server.
      */
     public static void openGuiIfHolding(Player player) {
-        // GUI is ported in Stage 5 (client-side screen + PacketInfuserSettings).
+        if (player.level().isClientSide && player.getMainHandItem().getItem() instanceof ItemBeamGun) {
+            com.OTCHIM.otchim_science.client.ClientScreens.openPotentiometer(player);
+        }
     }
 }

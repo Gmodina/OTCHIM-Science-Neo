@@ -1,9 +1,11 @@
 package com.OTCHIM.otchim_science.block;
 
+import com.OTCHIM.otchim_science.gui.ManaInfuserMenu;
 import com.OTCHIM.otchim_science.tile.TileCooler;
 import com.OTCHIM.otchim_science.tile.TileManaInfuser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -50,10 +52,12 @@ public class BlockCooler extends Block implements EntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof TileCooler cooler) {
             if (player.isShiftKeyDown()) {
-                // TODO Stage 5: open the connected Mana Infuser menu
+                // Shift+right-click: open the connected Mana Infuser menu
                 TileManaInfuser infuser = cooler.getFirstConnectedInfuser();
                 if (infuser == null) {
                     player.displayClientMessage(Component.literal("§cНет подключённого наполнителя"), true);
+                } else if (player instanceof ServerPlayer serverPlayer) {
+                    ManaInfuserMenu.open(serverPlayer, infuser);
                 }
             } else {
                 String status = cooler.isActive() ? "§a[Активен]" : "[Простаивает]";

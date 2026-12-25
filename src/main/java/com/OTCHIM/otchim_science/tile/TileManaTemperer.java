@@ -270,6 +270,13 @@ public class TileManaTemperer extends BlockEntity implements IManaConsumer {
     }
 
     @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        // Full NBT so the client block entity (used by the GUI) is in sync;
+        // the default implementation returns an empty tag.
+        return saveWithoutMetadata(registries);
+    }
+
+    @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.put("inventory", inventory.serializeNBT(registries));

@@ -50,5 +50,13 @@
   "death.attack.chrono_decay.1": "%1$s не выдержал бремени лет и рассыпался в прах",
   "death.attack.chrono_decay.2": "%1$s был стерт хроно-частицами в пыль",
   "death.attack.chrono_decay.3": "%1$s превратился в древний прах",
-  "death.attack.chrono_decay.4": "%1$s почувствовал, как время забрало своё"
+  "death.attack.chrono_decay.4": "%1$s почувствовал, как время забрало своё",
+  "container.otchim_science.mana_infuser": "Эфирный Наполнитель",
+  "container.otchim_science.mana_temperer": "Мана-Закальщик",
+  "container.otchim_science.extractor": "Экстрактор Маны",
+  "container.otchim_science.lead_case": "Свинцовый Контейнер",
+  "gui.otchim_science.potentiometer": "Регулятор Мощности",
+  "key.categories.otchim_science": "О.Т.Ч.И.М. Наука",
+  "key.otchim_science.opengui": "Открыть регулятор мощности (винтовка)",
+  "key.otchim_science.gravitywell": "Активировать гравитационный колодец"
 }
