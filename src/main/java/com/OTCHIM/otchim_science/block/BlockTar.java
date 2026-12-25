@@ -2,6 +2,8 @@ package com.OTCHIM.otchim_science.block;
 
 import com.OTCHIM.otchim_science.ModFluids;
 import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -9,6 +11,8 @@ import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.util.ObfuscationReflectionHelper;
+
+import java.util.Optional;
 
 /**
  * Port of 1.12.2 {@code BlockTar}: viscous charcoal tar.
@@ -18,6 +22,17 @@ import net.neoforged.fml.util.ObfuscationReflectionHelper;
 public class BlockTar extends LiquidBlock {
     public BlockTar(Properties properties) {
         super(ModFluids.CHARCOAL_TAR.get(), properties);
+    }
+
+    /**
+     * 1.21.1 replacement for the 1.12.2 {@code BucketFillHandler} tar branch:
+     * picking up a tar source with a bucket already works through
+     * {@code LiquidBlock.pickupBlock} + {@code BaseFlowingFluid.Properties.bucket};
+     * only the lava-like fill sound differs from vanilla.
+     */
+    @Override
+    public Optional<SoundEvent> getPickupSound() {
+        return Optional.of(SoundEvents.BUCKET_FILL_LAVA);
     }
 
     private static boolean isTryingToSwimUp(Entity entity) {

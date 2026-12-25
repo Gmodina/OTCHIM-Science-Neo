@@ -5,11 +5,14 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.QuartPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.Climate;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -117,18 +120,14 @@ public class BiomeSourceOtchim extends BiomeSource {
                 int cellZ = gz + dz;
 
                 // deterministic cell hash
-                long h = ((long) cellX << 16) ^ (long) cellZ ^ seed;
-                h = (h ^ (h >>> 13)) * 0x5bd1e995L;
-                h = h ^ (h >>> 15);
+                long h = cellHash(cellX, cellZ, seed);
 
                 // 50% chance for a cell to become an island (1.12.2: 10%)
-                if (Math.abs(h) % 2 != 0) continue;
+                if (!cellHasIsland(h)) continue;
 
                 // cell center + random jitter
-                double cx = cellX * GRID_SIZE + GRID_SIZE / 2.0;
-                double cz = cellZ * GRID_SIZE + GRID_SIZE / 2.0;
-                cx += ((h >> 8) & 0xFF) / 255.0 * 2 * JITTER_RANGE - JITTER_RANGE;
-                cz += ((h >> 16) & 0xFF) / 255.0 * 2 * JITTER_RANGE - JITTER_RANGE;
+                double cx = cellCenterX(cellX, h);
+                double cz = cellCenterZ(cellZ, h);
 
                 double dist = Math.hypot(x - cx, z - cz);
 
@@ -139,11 +138,84 @@ public class BiomeSourceOtchim extends BiomeSource {
 
                 if (dist < effectiveRadius && dist < closestDist) {
                     closestDist = dist;
-                    int idx = (int) (Math.abs(h >> 24) % allowed.size());
+                    int idx = islandBiomeIndex(h, allowed.size());
                     closestBiome = allowed.get(idx);
                 }
             }
         }
         return closestBiome;
+    }
+
+    // ------------------------------------------------------------------ island cell math
+
+    /** Deterministic hash of a grid cell for the given seed. */
+    private static long cellHash(int cellX, int cellZ, long seed) {
+        long h = ((long) cellX << 16) ^ (long) cellZ ^ seed;
+        h = (h ^ (h >>> 13)) * 0x5bd1e995L;
+        return h ^ (h >>> 15);
+    }
+
+    /** 50% chance for a cell to become an island (1.12.2: 10%). */
+    private static boolean cellHasIsland(long h) {
+        return Math.abs(h) % 2 == 0;
+    }
+
+    private static double cellCenterX(int cellX, long h) {
+        double cx = cellX * GRID_SIZE + GRID_SIZE / 2.0;
+        cx += ((h >> 8) & 0xFF) / 255.0 * 2 * JITTER_RANGE - JITTER_RANGE;
+        return cx;
+    }
+
+    private static double cellCenterZ(int cellZ, long h) {
+        double cz = cellZ * GRID_SIZE + GRID_SIZE / 2.0;
+        cz += ((h >> 16) & 0xFF) / 255.0 * 2 * JITTER_RANGE - JITTER_RANGE;
+        return cz;
+    }
+
+    private static int islandBiomeIndex(long h, int biomeCount) {
+        return (int) (Math.abs(h >> 24) % biomeCount);
+    }
+
+    /** One island cell of the archipelago grid (used by the /otchim islands command). */
+    public record Island(int cellX, int cellZ, ResourceLocation biomeId,
+                         double centerX, double centerZ, double radius, double distance) {
+    }
+
+    /**
+     * Lists all island cells in a (2*cellRadius+1)^2 square around the given
+     * block position, sorted by distance from it. Uses exactly the same cell
+     * formula as {@link #getBiomeAt(int, int)}.
+     */
+    public List<Island> findIslandsNear(int blockX, int blockZ, int cellRadius) {
+        List<Holder<Biome>> allowed = this.allowedBiomes();
+        List<Island> result = new ArrayList<>();
+        if (allowed.isEmpty()) {
+            return result;
+        }
+
+        int gx = (int) Math.floor(blockX / (double) GRID_SIZE);
+        int gz = (int) Math.floor(blockZ / (double) GRID_SIZE);
+        long seed = this.seed;
+        int radius = Math.max(0, cellRadius);
+
+        for (int cellX = gx - radius; cellX <= gx + radius; cellX++) {
+            for (int cellZ = gz - radius; cellZ <= gz + radius; cellZ++) {
+                long h = cellHash(cellX, cellZ, seed);
+                if (!cellHasIsland(h)) {
+                    continue;
+                }
+                double cx = cellCenterX(cellX, h);
+                double cz = cellCenterZ(cellZ, h);
+                int idx = islandBiomeIndex(h, allowed.size());
+                ResourceLocation biomeId = allowed.get(idx).unwrapKey().map(key -> key.location()).orElse(null);
+                if (biomeId == null) {
+                    continue;
+                }
+                double dist = Math.hypot(blockX - cx, blockZ - cz);
+                result.add(new Island(cellX, cellZ, biomeId, cx, cz, BASE_RADIUS, dist));
+            }
+        }
+        result.sort(Comparator.comparingDouble(Island::distance));
+        return result;
     }
 }

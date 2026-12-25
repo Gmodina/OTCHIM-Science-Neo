@@ -106,10 +106,15 @@ public final class GravityWellHelper {
 
     /** Removes the worn gravity well from the player's Curios slots. */
     public static void removePendantFromBaubles(Player player) {
+        setWornGravityWell(player, ItemStack.EMPTY);
+    }
+
+    /** Replaces the worn gravity well (pendant or amulet) in the player's Curios slots. */
+    public static void setWornGravityWell(Player player, ItemStack newStack) {
         CuriosApi.getCuriosInventory(player).ifPresent(handler ->
                 handler.findFirstCurio(GravityWellHelper::isGravityWell).ifPresent(result -> {
                     var ctx = result.slotContext();
-                    handler.setEquippedCurio(ctx.identifier(), ctx.index(), ItemStack.EMPTY);
+                    handler.setEquippedCurio(ctx.identifier(), ctx.index(), newStack);
                 }));
     }
 
