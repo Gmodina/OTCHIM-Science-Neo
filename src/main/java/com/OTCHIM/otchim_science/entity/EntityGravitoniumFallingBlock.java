@@ -11,9 +11,12 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.item.FallingBlockEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -94,6 +97,17 @@ public class EntityGravitoniumFallingBlock extends FallingBlockEntity {
         if (!this.level().isClientSide) {
             if (this.onGround()) {
                 double fallen = this.initialY - this.getY();
+
+                // Impact damage to entities standing at the landing spot
+                // (vanilla falling-anvil formula: ceil(fallDistance - 1) * 2, capped at 40)
+                int hurtSteps = Mth.ceil(fallen - 1.0);
+                if (hurtSteps > 0) {
+                    float damage = Math.min(hurtSteps * 2.0F, 40.0F);
+                    for (LivingEntity target : this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox(),
+                            e -> e.isAlive() && !e.isSpectator() && !(e instanceof Player p && p.isCreative()))) {
+                        target.hurt(this.level().damageSources().fallingBlock(this), damage);
+                    }
+                }
 
                 if (fallen > 2.0) {
                     BlockPos below = this.blockPosition().below();

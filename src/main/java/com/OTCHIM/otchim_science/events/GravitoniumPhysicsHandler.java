@@ -2,6 +2,7 @@ package com.OTCHIM.otchim_science.events;
 
 import com.OTCHIM.otchim_science.ModItems;
 import com.OTCHIM.otchim_science.OtchimScience;
+import com.OTCHIM.otchim_science.entity.EntityScatteredBlock;
 import com.OTCHIM.otchim_science.items.ItemGravitoniumBoots;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -13,7 +14,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -38,10 +38,13 @@ import java.util.UUID;
  *   <li>Slowness (level 4, reduced by Strength) while any gravitonium is carried;</li>
  *   <li>after 20 ticks of falling extra downward velocity, heavier than vanilla;</li>
  *   <li>increased fall distance/damage, and with Gravitonium Boots a landing after
- *       more than 2 blocks of fall triggers a ground shockwave: blocks of a flat
- *       circle around the impact are launched outward as vanilla falling block
- *       entities (they hop and land one block away from the center; no block crushing)
- *       and all living entities standing in that circle take anvil damage (capped at 100).</li>
+ *       at least 10 blocks of fall triggers a ground shockwave: blocks of a flat
+ *       circle around the impact (radius 1 + 1 per 20 blocks of fall, max 4) are
+ *       launched outward as falling block entities ({@link EntityScatteredBlock}):
+ *       blocks closer to the center fly farther sideways so all of them land on the
+ *       same ring (radius + 1). They hop and place themselves on landing without
+ *       crushing blocks; if a block cannot be placed it drops pickaxe loot. All living
+ *       entities standing in that circle take anvil damage (capped at 100).</li>
  * </ul>
  *
  * <p>Weights: ingot = 1, block = 9, rod = 3, boots = 2. Shulker box contents are
@@ -56,12 +59,25 @@ public final class GravitoniumPhysicsHandler {
     private static final int BLOCK_WEIGHT = 9;
     private static final int ROD_WEIGHT = 3;
 
+    /** Boots shockwave: requires at least 10 blocks of fall. */
+    private static final float SHOCKWAVE_MIN_FALL = 10.0F;
     /** Boots shockwave: radius grows by 1 per 20 blocks of fall, capped at 4. */
     private static final float SHOCKWAVE_RADIUS_STEP = 20.0F;
     private static final int MAX_SHOCKWAVE_RADIUS = 4;
-    /** Launch velocity of scattered blocks: ~1 block outward, ~1.3 blocks upward hop. */
-    private static final double SCATTER_HORIZONTAL_SPEED = 0.10;
-    private static final double SCATTER_VERTICAL_SPEED = 0.32;
+    /**
+     * Launch vertical speed: the blocks hop ~2.5 blocks up, so they clear the
+     * 1-block crater rim instead of being squeezed by the surrounding blocks.
+     */
+    private static final double SCATTER_VERTICAL_SPEED = 0.50;
+    /**
+     * Horizontal motion factor for {@link #SCATTER_VERTICAL_SPEED}: with the
+     * vanilla falling block physics (gravity 0.04, drag 0.98) a block launched
+     * with horizontal speed v moves v * 18.58 blocks sideways by the time it
+     * descends back to the rim height (landing).
+     */
+    private static final double SCATTER_HORIZONTAL_FACTOR = 18.58;
+    /** Launch height above the block base: just above the crater rim top (y + 1). */
+    private static final double SCATTER_LAUNCH_Y_OFFSET = 1.01;
     /** Same hardness limit as the falling Gravitonium Block (excludes bedrock/unbreakable). */
     private static final float SCATTER_MAX_HARDNESS = 70.0F;
 
@@ -150,7 +166,7 @@ public final class GravitoniumPhysicsHandler {
         event.setDistance(event.getDistance() * (1.0F + (count * 0.5F * weightMult)));
         event.setDamageMultiplier(event.getDamageMultiplier() * (1.0F + (count * weightMult)));
 
-        if (hasBoots && !player.level().isClientSide && player.fallDistance > 2.0F) {
+        if (hasBoots && !player.level().isClientSide && player.fallDistance >= SHOCKWAVE_MIN_FALL) {
             impactShockwave(player, player.fallDistance);
         }
     }
@@ -168,10 +184,13 @@ public final class GravitoniumPhysicsHandler {
      * nothing above or below):</p>
      * <ul>
      *   <li>all blocks of the circle (except the block directly under the player) are
-     *       removed without drops and spawned as vanilla {@link FallingBlockEntity}
-     *       (the same falling-block entity technique the Gravitonium Block uses when it
-     *       falls) launched outward: they hop up and fly ~1 block away from the center,
-     *       then land and place themselves. They do NOT crush blocks on landing;</li>
+     *       removed without drops and spawned as {@link EntityScatteredBlock}s (a
+     *       {@code FallingBlockEntity} subclass, the same falling-block entity technique
+     *       the Gravitonium Block uses when it falls) launched outward on a ballistic
+     *       arc. Blocks closer to the center fly farther sideways than blocks at the
+     *       edge, so every block lands on the same ring at radius {@code R + 1}. Blocks
+     *       do NOT crush other blocks on landing; if a block cannot be placed it drops
+     *       its loot as if broken with a pickaxe;</li>
      *   <li>all living entities standing in the circle (old vertical band around the
      *       player's feet) take the anvil-like impact damage.</li>
      * </ul>
@@ -181,6 +200,8 @@ public final class GravitoniumPhysicsHandler {
             return;
         }
         int radius = getShockwaveRadius(fallDistance);
+        // All scattered blocks land on this ring around the center
+        double targetRadius = radius + 1.0;
 
         // Block layer the player landed on (supporting block, e.g. full block or slab)
         BlockPos groundCenter = player.getOnPos();
@@ -190,7 +211,8 @@ public final class GravitoniumPhysicsHandler {
         int scattered = 0;
         for (int dx = -radius; dx <= radius; dx++) {
             for (int dz = -radius; dz <= radius; dz++) {
-                if (dx * dx + dz * dz > radiusSq) {
+                int distSq = dx * dx + dz * dz;
+                if (distSq > radiusSq) {
                     continue; // flat circle, not a square
                 }
                 if (dx == 0 && dz == 0) {
@@ -207,14 +229,22 @@ public final class GravitoniumPhysicsHandler {
                     continue; // unbreakable / too hard (same rule as the falling Gravitonium Block)
                 }
 
-                // Remove without drops: the block itself flies away as a vanilla falling block
+                // Remove without drops: the block itself flies away as a falling block
                 level.destroyBlock(target, false);
-                FallingBlockEntity falling = FallingBlockEntity.fall(level, target, state);
-                double len = Math.sqrt(dx * dx + dz * dz);
-                falling.setDeltaMovement(
-                        (dx / len) * SCATTER_HORIZONTAL_SPEED,
-                        SCATTER_VERTICAL_SPEED,
-                        (dz / len) * SCATTER_HORIZONTAL_SPEED);
+
+                double dist = Math.sqrt(distSq);
+                // Blocks closer to the center fly farther sideways so that all blocks
+                // land at the same distance (targetRadius) from the landing center
+                double travel = Math.max(0.0, targetRadius - dist);
+                double dirX = dx / dist;
+                double dirZ = dz / dist;
+                double horizontalSpeed = travel / SCATTER_HORIZONTAL_FACTOR;
+
+                // Launch just above the crater rim so the surrounding blocks do not squeeze it
+                EntityScatteredBlock falling = new EntityScatteredBlock(level,
+                        target.getX() + 0.5, target.getY() + SCATTER_LAUNCH_Y_OFFSET, target.getZ() + 0.5, state);
+                falling.setDeltaMovement(dirX * horizontalSpeed, SCATTER_VERTICAL_SPEED, dirZ * horizontalSpeed);
+                level.addFreshEntity(falling);
                 scattered++;
             }
         }

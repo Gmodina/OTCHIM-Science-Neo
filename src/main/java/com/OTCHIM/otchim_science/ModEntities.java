@@ -5,6 +5,7 @@ import com.OTCHIM.otchim_science.entity.EntityGravitoniumItem;
 import com.OTCHIM.otchim_science.entity.EntityGravityPendantItem;
 import com.OTCHIM.otchim_science.entity.EntityHotItem;
 import com.OTCHIM.otchim_science.entity.EntityLuminiumItem;
+import com.OTCHIM.otchim_science.entity.EntityScatteredBlock;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -64,6 +65,15 @@ public final class ModEntities {
                     .clientTrackingRange(160)
                     .updateInterval(20)
                     .build("gravitonium_falling_block"));
+
+    /** Block launched by the Gravitonium Boots landing shockwave (vanilla falling block size/tracking). */
+    public static final DeferredHolder<EntityType<?>, EntityType<EntityScatteredBlock>> SCATTERED_BLOCK =
+            ENTITY_TYPES.register("scattered_block", () -> EntityType.Builder
+                    .<EntityScatteredBlock>of(EntityScatteredBlock::new, MobCategory.MISC)
+                    .sized(0.98F, 0.98F)
+                    .clientTrackingRange(160)
+                    .updateInterval(20)
+                    .build("scattered_block"));
 
     private ModEntities() {
     }
