@@ -1,0 +1,39 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "hbm"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TPT",
+    "CEC",
+    "UFU"
+  ],
+  "key": {
+    "T": {
+      "item": "hbm:plate_cast"
+    },
+    "P": {
+      "item": "hbm:machine_pumpjack"
+    },
+    "C": {
+      "item": "hbm:circuit"
+    },
+    "E": {
+      "item": "hbm:machine_excavator"
+    },
+    "U": {
+      "item": "hbm:plate_cast"
+    },
+    "F": {
+      "item": "hbm:machine_fel"
+    }
+  },
+  "result": {
+    "id": "otchim_science:extractor_core",
+    "count": 1
+  }
+}

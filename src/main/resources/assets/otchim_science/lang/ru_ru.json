@@ -58,5 +58,11 @@
   "gui.otchim_science.potentiometer": "Регулятор Мощности",
   "key.categories.otchim_science": "О.Т.Ч.И.М. Наука",
   "key.otchim_science.opengui": "Открыть регулятор мощности (винтовка)",
-  "key.otchim_science.gravitywell": "Активировать гравитационный колодец"
+  "key.otchim_science.gravitywell": "Активировать гравитационный колодец",
+  "advancements.otchim_science.root.title": "О.Т.Ч.И.М. Наука",
+  "advancements.otchim_science.root.description": "Начало пути исследователя",
+  "advancements.otchim_science.etherometer.title": "Вводные данные",
+  "advancements.otchim_science.etherometer.description": "Получите эфирометр — прибор для измерения количества эфиронов в округе",
+  "advancements.otchim_science.sylvarium.title": "Первое неизвестное",
+  "advancements.otchim_science.sylvarium.description": "Получите слиток сильвария"
 }

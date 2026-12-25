@@ -48,7 +48,17 @@ public class ItemArcanium extends Item {
         if (leadOres.isEmpty() || leadOres.get().size() == 0) {
             return;
         }
-        Holder<Item> leadItem = leadOres.get().get(0);
+        // Pick the first lead ingot that is not arcanium itself
+        Holder<Item> leadItem = null;
+        for (Holder<Item> holder : leadOres.get()) {
+            if (holder.value() != stack.getItem()) {
+                leadItem = holder;
+                break;
+            }
+        }
+        if (leadItem == null) {
+            return;
+        }
         ItemStack leadStack = new ItemStack(leadItem.value(), stack.getCount());
         player.getInventory().setItem(slot, leadStack);
     }

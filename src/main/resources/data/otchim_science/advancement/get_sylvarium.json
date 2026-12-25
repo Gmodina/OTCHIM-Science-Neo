@@ -1,0 +1,35 @@
+{
+  "parent": "otchim_science:get_etherometer",
+  "display": {
+    "icon": {
+      "id": "otchim_science:sylvarium_ingot"
+    },
+    "title": {
+      "translate": "advancements.otchim_science.sylvarium.title"
+    },
+    "description": {
+      "translate": "advancements.otchim_science.sylvarium.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "get_sylvarium": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "otchim_science:sylvarium_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "get_sylvarium"
+    ]
+  ]
+}

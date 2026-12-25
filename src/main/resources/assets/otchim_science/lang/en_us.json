@@ -58,5 +58,11 @@
   "gui.otchim_science.potentiometer": "Power Regulator",
   "key.categories.otchim_science": "OTCHIM Science",
   "key.otchim_science.opengui": "Open Power Regulator (beam gun)",
-  "key.otchim_science.gravitywell": "Activate Gravity Well"
+  "key.otchim_science.gravitywell": "Activate Gravity Well",
+  "advancements.otchim_science.root.title": "O.T.C.H.I.M. Science",
+  "advancements.otchim_science.root.description": "Explorer's first steps",
+  "advancements.otchim_science.etherometer.title": "Initial measurements",
+  "advancements.otchim_science.etherometer.description": "Obtain an etherometer - a device for measuring the amount of ether in the area",
+  "advancements.otchim_science.sylvarium.title": "First unknown",
+  "advancements.otchim_science.sylvarium.description": "Obtain a sylvarium ingot"
 }

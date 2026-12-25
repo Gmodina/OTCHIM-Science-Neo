@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "otchim_science:living_steel_block"
+    }
+  ],
+  "result": {
+    "id": "otchim_science:living_steel_ingot",
+    "count": 9
+  }
+}

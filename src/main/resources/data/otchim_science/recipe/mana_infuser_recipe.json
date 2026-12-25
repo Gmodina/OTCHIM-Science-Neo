@@ -1,0 +1,36 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "hbm"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SGS",
+    "TET",
+    "SAS"
+  ],
+  "key": {
+    "S": {
+      "item": "hbm:plate_cast"
+    },
+    "G": {
+      "item": "hbm:steel_grate"
+    },
+    "T": {
+      "item": "hbm:ingot_tungsten"
+    },
+    "E": {
+      "item": "hbm:machine_electric_furnace_off"
+    },
+    "A": {
+      "item": "otchim_science:anthracene"
+    }
+  },
+  "result": {
+    "id": "otchim_science:mana_infuser",
+    "count": 1
+  }
+}
