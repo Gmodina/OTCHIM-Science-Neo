@@ -5,6 +5,11 @@
   "mixins": [
     "MixinChunkSectionOreFilter"
   ],
+  "client": [
+    "MixinItemRendererUnknownModel",
+    "MixinLivingEntityRendererBeamGunPose",
+    "MixinMouseHandlerChaosInvert"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

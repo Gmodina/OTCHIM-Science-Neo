@@ -2,5 +2,37 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "otchim_science:item/chaosium_0"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "otchim_science:chaosium_frame": 1.0
+      },
+      "model": "otchim_science:item/chaosium_1"
+    },
+    {
+      "predicate": {
+        "otchim_science:chaosium_frame": 2.0
+      },
+      "model": "otchim_science:item/chaosium_2"
+    },
+    {
+      "predicate": {
+        "otchim_science:chaosium_frame": 3.0
+      },
+      "model": "otchim_science:item/chaosium_3"
+    },
+    {
+      "predicate": {
+        "otchim_science:chaosium_frame": 4.0
+      },
+      "model": "otchim_science:item/chaosium_4"
+    },
+    {
+      "predicate": {
+        "otchim_science:chaosium_frame": 5.0
+      },
+      "model": "otchim_science:item/chaosium_5"
+    }
+  ]
 }

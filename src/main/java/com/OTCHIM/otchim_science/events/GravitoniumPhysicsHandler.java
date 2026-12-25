@@ -78,8 +78,11 @@ public final class GravitoniumPhysicsHandler {
     private static final double SCATTER_HORIZONTAL_FACTOR = 18.58;
     /** Launch height above the block base: just above the crater rim top (y + 1). */
     private static final double SCATTER_LAUNCH_Y_OFFSET = 1.01;
-    /** Same hardness limit as the falling Gravitonium Block (excludes bedrock/unbreakable). */
-    private static final float SCATTER_MAX_HARDNESS = 70.0F;
+    /**
+     * Hardness limit for the shockwave blocks: blocks with hardness greater than or
+     * equal to obsidian's (50.0) are not affected, like bedrock/unbreakable blocks.
+     */
+    private static final float SCATTER_MAX_HARDNESS = 50.0F;
 
     private GravitoniumPhysicsHandler() {
     }
@@ -225,8 +228,8 @@ public final class GravitoniumPhysicsHandler {
                     continue;
                 }
                 float hardness = state.getDestroySpeed(level, target);
-                if (hardness < 0.0F || hardness > SCATTER_MAX_HARDNESS) {
-                    continue; // unbreakable / too hard (same rule as the falling Gravitonium Block)
+                if (hardness < 0.0F || hardness >= SCATTER_MAX_HARDNESS) {
+                    continue; // unbreakable / as hard as obsidian (50.0) or harder
                 }
 
                 // Remove without drops: the block itself flies away as a falling block

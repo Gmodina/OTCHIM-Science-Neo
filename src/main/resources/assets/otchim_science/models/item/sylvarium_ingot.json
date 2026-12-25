@@ -2,5 +2,13 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "otchim_science:item/sylvarium"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "otchim_science:sylvarium_coated": 1.0
+      },
+      "model": "otchim_science:item/sylvarium_ingot_coated"
+    }
+  ]
 }
