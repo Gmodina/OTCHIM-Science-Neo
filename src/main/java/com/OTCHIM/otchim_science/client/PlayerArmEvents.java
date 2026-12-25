@@ -33,11 +33,19 @@ public final class PlayerArmEvents {
         if (!(renderer.getModel() instanceof PlayerModel<?> model)) {
             return;
         }
+        // In 1.21.1 the second skin layer (sleeves) are separate root parts of PlayerModel,
+        // not children of the arms, so they have to be posed together with the arms.
         model.rightArm.xRot = -1.5F;
         model.rightArm.yRot = 0.0F;
         model.rightArm.zRot = 0.0F;
         model.leftArm.xRot = -1.5F;
         model.leftArm.yRot = 0.0F;
         model.leftArm.zRot = 0.0F;
+        model.rightSleeve.xRot = -1.5F;
+        model.rightSleeve.yRot = 0.0F;
+        model.rightSleeve.zRot = 0.0F;
+        model.leftSleeve.xRot = -1.5F;
+        model.leftSleeve.yRot = 0.0F;
+        model.leftSleeve.zRot = 0.0F;
     }
 }

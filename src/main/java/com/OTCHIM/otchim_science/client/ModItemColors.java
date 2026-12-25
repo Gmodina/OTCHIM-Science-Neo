@@ -24,7 +24,7 @@ public final class ModItemColors {
     public static void onRegisterItemColors(RegisterColorHandlersEvent.Item event) {
         event.register((stack, tintIndex) -> {
             if (tintIndex != 0) {
-                return 0xFFFFFF;
+                return 0xFFFFFFFF;
             }
             int flux = ItemManaCrystal.getFlux(stack);
             float ratio = (float) (flux - ItemManaCrystal.MIN_FLUX)
@@ -34,7 +34,8 @@ public final class ModItemColors {
             int red = (int) (100 + ratio * 50);
             int green = (int) (200 - ratio * 100);
             int blue = 255;
-            return (red << 16) | (green << 8) | blue;
+            // 1.21.1 uses the alpha channel of the tint colour (0 would make the item invisible)
+            return 0xFF000000 | (red << 16) | (green << 8) | blue;
         }, ModItems.MANA_CRYSTAL.get());
     }
 }
