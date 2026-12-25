@@ -57,7 +57,7 @@ public class ExtractorScreen extends AbstractContainerScreen<ExtractorMenu> {
                 status = "§aРаботает";
                 break;
             case NO_FUEL:
-                status = "§eНет топлива — положите Люминий";
+                status = "§eНет топлива — положите взрывчатку";
                 break;
             case EDGE:
                 status = "§cЭкстрактор на краю биома!";

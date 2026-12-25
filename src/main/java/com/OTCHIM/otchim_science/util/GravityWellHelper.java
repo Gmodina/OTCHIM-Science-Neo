@@ -128,7 +128,7 @@ public final class GravityWellHelper {
         EntityLuminiumItem.createImplosion(player.level(), pos, 4);
         removePendantFromBaubles(player);
         player.displayClientMessage(
-                Component.literal("§4[КУЛОН] Люминий вступил в реакцию с водой! Имплозия!"), true);
+                Component.literal("§4Люминий вступил в реакцию с водой! Имплозия!"), true);
     }
 
     public static boolean isPhysicalDamage(DamageSource source) {
@@ -178,7 +178,7 @@ public final class GravityWellHelper {
     public static void tryActivate(Player player) {
         ItemStack stack = getWornGravityWell(player);
         if (stack.isEmpty()) {
-            player.displayClientMessage(Component.literal("§e[КУЛОН] Гравитационный колодец не надет!"), true);
+            player.displayClientMessage(Component.literal("§eГравитационный колодец не надет!"), true);
             return;
         }
 
@@ -188,11 +188,11 @@ public final class GravityWellHelper {
         int cooldown = nbt.getInt(TAG_ABILITY_COOLDOWN);
 
         if (cooldown > 0) {
-            player.displayClientMessage(Component.literal("§e[КУЛОН] Перезарядка: " + (cooldown / 20) + "с"), true);
+            player.displayClientMessage(Component.literal("§eПерезарядка: " + (cooldown / 20) + "с"), true);
             return;
         }
         if (charge < MAX_CHARGE) {
-            player.displayClientMessage(Component.literal("§e[КУЛОН] Заряд: " + charge + "/" + MAX_CHARGE), true);
+            player.displayClientMessage(Component.literal("§eЗаряд: " + charge + "/" + MAX_CHARGE), true);
             return;
         }
 
