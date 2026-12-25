@@ -29,7 +29,6 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 import java.util.ArrayList;
@@ -201,7 +200,7 @@ public final class ChaosClientHandler {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null || mc.player == null || event.getPoseStack() == null || CHAOS_NODES.isEmpty()) {
+        if (mc.level == null || mc.player == null || CHAOS_NODES.isEmpty()) {
             return;
         }
 
@@ -226,7 +225,16 @@ public final class ChaosClientHandler {
         right.normalize();
         Vector3f up = new Vector3f(right).cross(look).normalize();
 
-        Matrix4f matrix = event.getPoseStack().last().pose();
+        // AFTER_LEVEL is dispatched outside LevelRenderer with an empty pose stack; the
+        // camera orientation (rotation-only view matrix) is passed as modelViewMatrix.
+        // BufferUploader.drawWithShader uses RenderSystem's model view matrix, so put
+        // the camera rotation on the model view stack and feed camera-relative coords.
+        var modelViewStack = RenderSystem.getModelViewStack();
+        modelViewStack.pushMatrix();
+        modelViewStack.identity();
+        modelViewStack.mul(event.getModelViewMatrix());
+        RenderSystem.applyModelViewMatrix();
+
         BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
 
         for (TileChaosNode node : nodes) {
@@ -246,10 +254,10 @@ public final class ChaosClientHandler {
                 double uy = up.y() * scale;
                 double uz = up.z() * scale;
 
-                addCubeVertex(buffer, matrix, cx - rx - ux, cy - ry - uy, cz - rz - uz, alpha);
-                addCubeVertex(buffer, matrix, cx + rx - ux, cy + ry - uy, cz + rz - uz, alpha);
-                addCubeVertex(buffer, matrix, cx + rx + ux, cy + ry + uy, cz + rz + uz, alpha);
-                addCubeVertex(buffer, matrix, cx - rx + ux, cy - ry + uy, cz - rz + uz, alpha);
+                addCubeVertex(buffer, cx - rx - ux, cy - ry - uy, cz - rz - uz, alpha);
+                addCubeVertex(buffer, cx + rx - ux, cy + ry - uy, cz + rz - uz, alpha);
+                addCubeVertex(buffer, cx + rx + ux, cy + ry + uy, cz + rz + uz, alpha);
+                addCubeVertex(buffer, cx - rx + ux, cy - ry + uy, cz - rz + uz, alpha);
             }
         }
 
@@ -260,10 +268,13 @@ public final class ChaosClientHandler {
         BufferUploader.drawWithShader(buffer.buildOrThrow());
         RenderSystem.enableCull();
         RenderSystem.disableBlend();
+
+        modelViewStack.popMatrix();
+        RenderSystem.applyModelViewMatrix();
     }
 
-    private static void addCubeVertex(BufferBuilder buffer, Matrix4f matrix, double x, double y, double z, int alpha) {
-        buffer.addVertex(matrix, (float) x, (float) y, (float) z).setColor(255, 0, 0, alpha);
+    private static void addCubeVertex(BufferBuilder buffer, double x, double y, double z, int alpha) {
+        buffer.addVertex((float) x, (float) y, (float) z).setColor(255, 0, 0, alpha);
     }
 
     // ==========================================
