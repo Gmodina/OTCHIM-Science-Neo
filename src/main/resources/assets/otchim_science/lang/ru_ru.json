@@ -64,5 +64,12 @@
   "advancements.otchim_science.etherometer.title": "Вводные данные",
   "advancements.otchim_science.etherometer.description": "Получите эфирометр — прибор для измерения количества эфиронов в округе",
   "advancements.otchim_science.sylvarium.title": "Первое неизвестное",
-  "advancements.otchim_science.sylvarium.description": "Получите слиток сильвария"
+  "advancements.otchim_science.sylvarium.description": "Получите слиток сильвария",
+  "entity.otchim_science.gravitonium_item": "Слиток Гравитония",
+  "entity.otchim_science.luminium_item": "Слиток Люминия",
+  "entity.otchim_science.hot_item": "Раскалённый предмет",
+  "entity.otchim_science.gravity_pendant_item": "Гравитационная Подвеска",
+  "entity.otchim_science.gravitonium_falling_block": "Падающий гравитониевый блок",
+  "entity.otchim_science.scattered_block": "Разлетающийся блок",
+  "entity.otchim_science.fluid_tank_item": "Жидкостный бак"
 }

@@ -64,5 +64,12 @@
   "advancements.otchim_science.etherometer.title": "Initial measurements",
   "advancements.otchim_science.etherometer.description": "Obtain an etherometer - a device for measuring the amount of ether in the area",
   "advancements.otchim_science.sylvarium.title": "First unknown",
-  "advancements.otchim_science.sylvarium.description": "Obtain a sylvarium ingot"
+  "advancements.otchim_science.sylvarium.description": "Obtain a sylvarium ingot",
+  "entity.otchim_science.gravitonium_item": "Gravitonium Ingot",
+  "entity.otchim_science.luminium_item": "Luminium Ingot",
+  "entity.otchim_science.hot_item": "Hot Item",
+  "entity.otchim_science.gravity_pendant_item": "Gravity Pendant",
+  "entity.otchim_science.gravitonium_falling_block": "Falling Gravitonium Block",
+  "entity.otchim_science.scattered_block": "Scattered Block",
+  "entity.otchim_science.fluid_tank_item": "Fluid Tank"
 }

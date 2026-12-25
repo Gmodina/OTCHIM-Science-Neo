@@ -28,5 +28,6 @@ public final class ModEntityRenderers {
         event.registerEntityRenderer(ModEntities.GRAVITY_PENDANT_ITEM.get(), ItemEntityRenderer::new);
         event.registerEntityRenderer(ModEntities.GRAVITONIUM_FALLING_BLOCK.get(), FallingBlockRenderer::new);
         event.registerEntityRenderer(ModEntities.SCATTERED_BLOCK.get(), FallingBlockRenderer::new);
+        event.registerEntityRenderer(ModEntities.FLUID_TANK_ITEM.get(), ItemEntityRenderer::new);
     }
 }
