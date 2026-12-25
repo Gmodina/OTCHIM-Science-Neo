@@ -3,6 +3,7 @@ package com.OTCHIM.otchim_science.client;
 import com.OTCHIM.otchim_science.ModBlocks;
 import com.OTCHIM.otchim_science.OtchimScience;
 import com.OTCHIM.otchim_science.tile.TileChaosNode;
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
@@ -56,6 +57,17 @@ public final class ChaosClientHandler {
     private static final double CHAOS_RADIUS = 5.0;
     private static final int NODE_SCAN_INTERVAL = 10;
     private static final int MAX_SCAN_CHUNKS = 12;
+
+    // Light pillars (new mechanic, see plan §2.1.3)
+    private static final int BEAM_PLANES = 4;
+    /** Half-width of a light strip (blocks). */
+    private static final float BEAM_STRIP_WIDTH = 0.22F;
+    private static final float BEAM_BASE_HEIGHT = 2.5F;
+    private static final float BEAM_HEIGHT_AMPLITUDE = 0.4F;
+    private static final int BEAM_R = 200;
+    private static final int BEAM_G = 120;
+    private static final int BEAM_B = 255;
+    private static final float BEAM_BASE_ALPHA = 220.0F;
 
     private static final Set<BlockPos> CHAOS_NODES = new HashSet<>();
     private static int scanTimer = 0;
@@ -205,25 +217,23 @@ public final class ChaosClientHandler {
         }
 
         List<TileChaosNode> nodes = new ArrayList<>();
+        List<TileChaosNode> nodesWithCubes = new ArrayList<>();
         for (BlockPos pos : CHAOS_NODES) {
-            if (mc.level.getBlockEntity(pos) instanceof TileChaosNode node && !node.cubes.isEmpty()) {
+            if (mc.level.getBlockEntity(pos) instanceof TileChaosNode node) {
                 nodes.add(node);
+                if (!node.cubes.isEmpty()) {
+                    nodesWithCubes.add(node);
+                }
             }
         }
         if (nodes.isEmpty()) {
             return;
         }
 
-        // Camera position and camera-relative axes (world space)
         Camera camera = event.getCamera();
         Vec3 view = camera.getPosition();
-        Vector3f look = new Vector3f(camera.getLookVector());
-        Vector3f right = new Vector3f(look).cross(0.0F, 1.0F, 0.0F);
-        if (right.lengthSquared() < 1.0E-6F) {
-            right.set(1.0F, 0.0F, 0.0F);
-        }
-        right.normalize();
-        Vector3f up = new Vector3f(right).cross(look).normalize();
+        float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        float time = (mc.level.getGameTime() % 2400L) + partialTick;
 
         // AFTER_LEVEL is dispatched outside LevelRenderer with an empty pose stack; the
         // camera orientation (rotation-only view matrix) is passed as modelViewMatrix.
@@ -234,6 +244,92 @@ public final class ChaosClientHandler {
         modelViewStack.identity();
         modelViewStack.mul(event.getModelViewMatrix());
         RenderSystem.applyModelViewMatrix();
+
+        // 1. Light pillars up and down from the node (additive glow)
+        renderLightPillars(nodes, view, time);
+
+        // 2. Red cubes (normal alpha blending)
+        if (!nodesWithCubes.isEmpty()) {
+            renderCubes(nodesWithCubes, camera, view);
+        }
+
+        modelViewStack.popMatrix();
+        RenderSystem.applyModelViewMatrix();
+    }
+
+    /**
+     * Chaos Node glow (plan §2.1.3): small light pillars (2.1..2.9 blocks) shooting
+     * up and down from the node block. Built from crossed soft gradient strips
+     * (4 vertical planes, transparent edges, bright center near the block) drawn
+     * with the vanilla {@code position_color} shader and additive blending - no
+     * custom GLSL program or texture is required.
+     */
+    private static void renderLightPillars(List<TileChaosNode> nodes, Vec3 view, float time) {
+        float pulse = 0.75F + 0.25F * Mth.sin(time * 0.12F);
+        float height = BEAM_BASE_HEIGHT + BEAM_HEIGHT_AMPLITUDE * Mth.sin(time * 0.09F);
+        int alpha = (int) (BEAM_BASE_ALPHA * pulse);
+
+        BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        for (TileChaosNode node : nodes) {
+            BlockPos pos = node.getBlockPos();
+            double cx = pos.getX() + 0.5 - view.x;
+            double cz = pos.getZ() + 0.5 - view.z;
+            double topY = pos.getY() + 1.0 - view.y; // top face of the node block
+            double bottomY = pos.getY() - view.y;    // bottom face of the node block
+
+            for (int plane = 0; plane < BEAM_PLANES; plane++) {
+                double angle = Math.PI * plane / BEAM_PLANES;
+                double wx = Math.cos(angle) * BEAM_STRIP_WIDTH;
+                double wz = Math.sin(angle) * BEAM_STRIP_WIDTH;
+                // upward pillar
+                addBeamPlane(buffer, cx, topY, cz, wx, wz, height, false, alpha);
+                // downward pillar
+                addBeamPlane(buffer, cx, bottomY, cz, wx, wz, height, true, alpha);
+            }
+        }
+
+        RenderSystem.enableBlend();
+        RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
+        RenderSystem.disableCull();
+        RenderSystem.depthMask(false);
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        BufferUploader.drawWithShader(buffer.buildOrThrow());
+        RenderSystem.depthMask(true);
+        RenderSystem.enableCull();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableBlend();
+    }
+
+    /** One strip of a light pillar: soft edge -> bright center near the block -> transparent far end. */
+    private static void addBeamPlane(BufferBuilder buffer, double cx, double baseY, double cz,
+                                     double wx, double wz, float height, boolean downward, int alpha) {
+        double farY = downward ? baseY - height : baseY + height;
+
+        // left half: edge (transparent) -> center (bright at base)
+        addBeamVertex(buffer, cx, baseY, cz, alpha);
+        addBeamVertex(buffer, cx - wx, baseY, cz - wz, 0);
+        addBeamVertex(buffer, cx - wx, farY, cz - wz, 0);
+        addBeamVertex(buffer, cx, farY, cz, 0);
+        // right half: center -> edge (transparent)
+        addBeamVertex(buffer, cx, baseY, cz, alpha);
+        addBeamVertex(buffer, cx, farY, cz, 0);
+        addBeamVertex(buffer, cx + wx, farY, cz + wz, 0);
+        addBeamVertex(buffer, cx + wx, baseY, cz + wz, 0);
+    }
+
+    private static void addBeamVertex(BufferBuilder buffer, double x, double y, double z, int alpha) {
+        buffer.addVertex((float) x, (float) y, (float) z).setColor(BEAM_R, BEAM_G, BEAM_B, alpha);
+    }
+
+    private static void renderCubes(List<TileChaosNode> nodes, Camera camera, Vec3 view) {
+        // Camera-relative axes (world space)
+        Vector3f look = new Vector3f(camera.getLookVector());
+        Vector3f right = new Vector3f(look).cross(0.0F, 1.0F, 0.0F);
+        if (right.lengthSquared() < 1.0E-6F) {
+            right.set(1.0F, 0.0F, 0.0F);
+        }
+        right.normalize();
+        Vector3f up = new Vector3f(right).cross(look).normalize();
 
         BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
 
@@ -268,9 +364,6 @@ public final class ChaosClientHandler {
         BufferUploader.drawWithShader(buffer.buildOrThrow());
         RenderSystem.enableCull();
         RenderSystem.disableBlend();
-
-        modelViewStack.popMatrix();
-        RenderSystem.applyModelViewMatrix();
     }
 
     private static void addCubeVertex(BufferBuilder buffer, double x, double y, double z, int alpha) {
