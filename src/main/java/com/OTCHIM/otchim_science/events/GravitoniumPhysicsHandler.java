@@ -3,7 +3,9 @@ package com.OTCHIM.otchim_science.events;
 import com.OTCHIM.otchim_science.ModItems;
 import com.OTCHIM.otchim_science.OtchimScience;
 import com.OTCHIM.otchim_science.items.ItemGravitoniumBoots;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -11,11 +13,13 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -24,7 +28,6 @@ import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -34,8 +37,11 @@ import java.util.UUID;
  * <ul>
  *   <li>Slowness (level 4, reduced by Strength) while any gravitonium is carried;</li>
  *   <li>after 20 ticks of falling extra downward velocity, heavier than vanilla;</li>
- *   <li>increased fall distance/damage, and with Gravitonium Boots a falling
- *       player crushes entities below (anvil damage, capped at 100).</li>
+ *   <li>increased fall distance/damage, and with Gravitonium Boots a landing after
+ *       more than 2 blocks of fall triggers a ground shockwave: blocks of a flat
+ *       circle around the impact are launched outward as vanilla falling block
+ *       entities (they hop and land one block away from the center; no block crushing)
+ *       and all living entities standing in that circle take anvil damage (capped at 100).</li>
  * </ul>
  *
  * <p>Weights: ingot = 1, block = 9, rod = 3, boots = 2. Shulker box contents are
@@ -49,6 +55,15 @@ public final class GravitoniumPhysicsHandler {
     private static final int INGOT_WEIGHT = 1;
     private static final int BLOCK_WEIGHT = 9;
     private static final int ROD_WEIGHT = 3;
+
+    /** Boots shockwave: radius grows by 1 per 20 blocks of fall, capped at 4. */
+    private static final float SHOCKWAVE_RADIUS_STEP = 20.0F;
+    private static final int MAX_SHOCKWAVE_RADIUS = 4;
+    /** Launch velocity of scattered blocks: ~1 block outward, ~1.3 blocks upward hop. */
+    private static final double SCATTER_HORIZONTAL_SPEED = 0.10;
+    private static final double SCATTER_VERTICAL_SPEED = 0.32;
+    /** Same hardness limit as the falling Gravitonium Block (excludes bedrock/unbreakable). */
+    private static final float SCATTER_MAX_HARDNESS = 70.0F;
 
     private GravitoniumPhysicsHandler() {
     }
@@ -136,18 +151,97 @@ public final class GravitoniumPhysicsHandler {
         event.setDamageMultiplier(event.getDamageMultiplier() * (1.0F + (count * weightMult)));
 
         if (hasBoots && !player.level().isClientSide && player.fallDistance > 2.0F) {
-            AABB aabb = new AABB(
-                    player.getX() - 1.0, player.getY() - 1.0, player.getZ() - 1.0,
-                    player.getX() + 1.0, player.getY() + 0.5, player.getZ() + 1.0);
-            List<LivingEntity> entities = player.level().getEntitiesOfClass(LivingEntity.class, aabb);
-            float damage = Math.min(100.0F, player.fallDistance * 2.0F);
-            for (LivingEntity target : entities) {
-                if (target != player && target.isAlive()) {
-                    target.hurt(player.damageSources().source(DamageTypes.FALLING_ANVIL), damage);
-                    target.level().playSound(null, target.getX(), target.getY(), target.getZ(),
-                            SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 1.0F, 0.8F);
+            impactShockwave(player, player.fallDistance);
+        }
+    }
+
+    /** Boots shockwave radius: 1 block, +1 per 20 blocks fallen, maximum 4 blocks. */
+    public static int getShockwaveRadius(float fallDistance) {
+        return Math.max(1, Math.min(MAX_SHOCKWAVE_RADIUS, 1 + (int) (fallDistance / SHOCKWAVE_RADIUS_STEP)));
+    }
+
+    /**
+     * Landing shockwave of the Gravitonium Boots.
+     *
+     * <p>Everything happens on a flat circle of {@link #getShockwaveRadius} blocks
+     * around the supporting block the player landed on (only that single block layer,
+     * nothing above or below):</p>
+     * <ul>
+     *   <li>all blocks of the circle (except the block directly under the player) are
+     *       removed without drops and spawned as vanilla {@link FallingBlockEntity}
+     *       (the same falling-block entity technique the Gravitonium Block uses when it
+     *       falls) launched outward: they hop up and fly ~1 block away from the center,
+     *       then land and place themselves. They do NOT crush blocks on landing;</li>
+     *   <li>all living entities standing in the circle (old vertical band around the
+     *       player's feet) take the anvil-like impact damage.</li>
+     * </ul>
+     */
+    private static void impactShockwave(Player player, float fallDistance) {
+        if (!(player.level() instanceof ServerLevel level)) {
+            return;
+        }
+        int radius = getShockwaveRadius(fallDistance);
+
+        // Block layer the player landed on (supporting block, e.g. full block or slab)
+        BlockPos groundCenter = player.getOnPos();
+        int radiusSq = radius * radius;
+
+        // 1. Scatter the blocks of the flat circular layer
+        int scattered = 0;
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) {
+                if (dx * dx + dz * dz > radiusSq) {
+                    continue; // flat circle, not a square
                 }
+                if (dx == 0 && dz == 0) {
+                    continue; // keep the block under the player's feet
+                }
+
+                BlockPos target = new BlockPos(groundCenter.getX() + dx, groundCenter.getY(), groundCenter.getZ() + dz);
+                BlockState state = level.getBlockState(target);
+                if (state.isAir() || state.liquid()) {
+                    continue;
+                }
+                float hardness = state.getDestroySpeed(level, target);
+                if (hardness < 0.0F || hardness > SCATTER_MAX_HARDNESS) {
+                    continue; // unbreakable / too hard (same rule as the falling Gravitonium Block)
+                }
+
+                // Remove without drops: the block itself flies away as a vanilla falling block
+                level.destroyBlock(target, false);
+                FallingBlockEntity falling = FallingBlockEntity.fall(level, target, state);
+                double len = Math.sqrt(dx * dx + dz * dz);
+                falling.setDeltaMovement(
+                        (dx / len) * SCATTER_HORIZONTAL_SPEED,
+                        SCATTER_VERTICAL_SPEED,
+                        (dz / len) * SCATTER_HORIZONTAL_SPEED);
+                scattered++;
             }
+        }
+
+        if (scattered > 0) {
+            level.playSound(null, groundCenter.getX() + 0.5, groundCenter.getY() + 1.0, groundCenter.getZ() + 0.5,
+                    SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 1.0F, 0.5F);
+        }
+
+        // 2. Area damage: flat circle around the player (+0.5 block margin so entities
+        // standing on the affected rim blocks are included), old vertical band (y-1..y+0.5)
+        double hitRadius = radius + 0.5;
+        double hitRadiusSq = hitRadius * hitRadius;
+        AABB area = new AABB(
+                player.getX() - hitRadius, player.getY() - 1.0, player.getZ() - hitRadius,
+                player.getX() + hitRadius, player.getY() + 0.5, player.getZ() + hitRadius);
+        float damage = Math.min(100.0F, fallDistance * 2.0F);
+        for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, area)) {
+            if (target == player || !target.isAlive()) {
+                continue;
+            }
+            double ddx = target.getX() - player.getX();
+            double ddz = target.getZ() - player.getZ();
+            if (ddx * ddx + ddz * ddz > hitRadiusSq) {
+                continue; // circular area, not a square
+            }
+            target.hurt(level.damageSources().source(DamageTypes.FALLING_ANVIL), damage);
         }
     }
 
