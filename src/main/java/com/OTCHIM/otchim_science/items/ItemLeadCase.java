@@ -39,7 +39,7 @@ public class ItemLeadCase extends Item {
         if (!(caseStack.getItem() instanceof ItemLeadCase)) {
             return ItemStack.EMPTY;
         }
-        return caseStack.getOrDefault(ModDataComponents.LEAD_CASE_CONTENT.get(), ItemStack.EMPTY);
+        return caseStack.getOrDefault(ModDataComponents.LEAD_CASE_CONTENT.get(), LeadCaseContent.EMPTY).stack();
     }
 
     /** Creates an item handler bound to the given lead case stack. */
@@ -61,7 +61,8 @@ public class ItemLeadCase extends Item {
                 if (content.isEmpty()) {
                     caseStack.remove(ModDataComponents.LEAD_CASE_CONTENT.get());
                 } else {
-                    caseStack.set(ModDataComponents.LEAD_CASE_CONTENT.get(), content.copyWithCount(1));
+                    caseStack.set(ModDataComponents.LEAD_CASE_CONTENT.get(),
+                            new LeadCaseContent(content.copyWithCount(1)));
                 }
             }
         };

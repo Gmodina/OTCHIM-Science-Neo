@@ -1,10 +1,10 @@
 package com.OTCHIM.otchim_science;
 
+import com.OTCHIM.otchim_science.items.LeadCaseContent;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -28,10 +28,10 @@ public final class ModDataComponents {
                     .networkSynchronized(ByteBufCodecs.BOOL));
 
     /** Contents of a Lead Case (a single chaosium shard). */
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ItemStack>> LEAD_CASE_CONTENT =
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<LeadCaseContent>> LEAD_CASE_CONTENT =
             COMPONENTS.registerComponentType("lead_case_content", builder -> builder
-                    .persistent(ItemStack.CODEC)
-                    .networkSynchronized(ItemStack.STREAM_CODEC));
+                    .persistent(LeadCaseContent.CODEC)
+                    .networkSynchronized(LeadCaseContent.STREAM_CODEC));
 
     private ModDataComponents() {
     }
