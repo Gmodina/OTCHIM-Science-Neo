@@ -101,6 +101,25 @@ public final class ModCommands {
                                 .executes(ctx -> giveTemperedArmor(ctx.getSource(), EntityArgument.getPlayer(ctx, "target")))))
                 .then(Commands.literal("findore")
                         .executes(ModCommands::findOre))
+                .then(Commands.literal("journal")
+                        .then(Commands.argument("player", EntityArgument.player())
+                                .then(Commands.literal("list")
+                                        .executes(ModCommands::journalList))
+                                .then(Commands.literal("clear")
+                                        .executes(ModCommands::journalClear))
+                                .then(Commands.literal("unlock")
+                                        .then(Commands.argument("entry", com.mojang.brigadier.arguments.StringArgumentType.string())
+                                                .suggests(ModCommands::suggestJournalEntries)
+                                                .executes(ctx -> journalChange(ctx, true))))
+                                .then(Commands.literal("lock")
+                                        .then(Commands.argument("entry", com.mojang.brigadier.arguments.StringArgumentType.string())
+                                                .suggests(ModCommands::suggestJournalEntries)
+                                                .executes(ctx -> journalChange(ctx, false))))
+                                .then(Commands.literal("create")
+                                        .then(Commands.argument("id", com.mojang.brigadier.arguments.StringArgumentType.string())
+                                                .then(Commands.argument("title", com.mojang.brigadier.arguments.StringArgumentType.string())
+                                                        .then(Commands.argument("body", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
+                                                                .executes(ModCommands::journalCreate)))))))
                 .then(Commands.literal("timefreeze")
                         .then(Commands.argument("radius", com.mojang.brigadier.arguments.DoubleArgumentType.doubleArg(0.5, 256.0))
                                 .then(Commands.argument("speed", com.mojang.brigadier.arguments.DoubleArgumentType.doubleArg(0.01, 100.0))
@@ -247,6 +266,89 @@ public final class ModCommands {
         source.sendSuccess(() -> Component.literal("§b[OtEvents] Разлом хаосия: timebox R=" + radius
                 + ", скорость=" + speed + ", " + ticks + " тиков; заморозка всех в радиусе " + radius
                 + " блоков (исключение: " + who + ")."), true);
+        return 1;
+    }
+
+    // ==========================================
+    // /otevents journal <player> list|clear|unlock|lock|create
+    // ==========================================
+
+    private static java.util.concurrent.CompletableFuture<Suggestions> suggestJournalEntries(
+            CommandContext<CommandSourceStack> ctx, SuggestionsBuilder builder) {
+        String remaining = builder.getRemaining().toLowerCase(Locale.ROOT);
+        return SharedSuggestionProvider.suggest(
+                com.OTCHIM.otchim_science.api.JournalAPI.getAllEntries().stream()
+                        .map(entry -> entry.id().toString())
+                        .filter(id -> id.toLowerCase(Locale.ROOT).contains(remaining)),
+                builder);
+    }
+
+    private static int journalList(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        CommandSourceStack source = ctx.getSource();
+        ServerPlayer target = EntityArgument.getPlayer(ctx, "player");
+        List<com.OTCHIM.otchim_science.api.JournalEntry> entries =
+                com.OTCHIM.otchim_science.api.JournalAPI.getEntries(target);
+        source.sendSuccess(() -> Component.literal("§b[OtEvents] Журнал игрока §e" + target.getScoreboardName()
+                + "§b: записей " + entries.size()), false);
+        if (entries.isEmpty()) {
+            source.sendSuccess(() -> Component.literal("§7- (журнал пуст)"), false);
+        } else {
+            for (com.OTCHIM.otchim_science.api.JournalEntry entry : entries) {
+                source.sendSuccess(() -> Component.literal("§7- §f" + entry.id() + " §7— §e" + entry.title()), false);
+            }
+        }
+        return entries.size();
+    }
+
+    private static int journalClear(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        CommandSourceStack source = ctx.getSource();
+        ServerPlayer target = EntityArgument.getPlayer(ctx, "player");
+        int count = com.OTCHIM.otchim_science.api.JournalAPI.getUnlockedEntryIds(target).size();
+        com.OTCHIM.otchim_science.api.JournalAPI.clearEntries(target);
+        source.sendSuccess(() -> Component.literal("§a[OtEvents] Журнал игрока §e" + target.getScoreboardName()
+                + "§a очищен (удалено записей: " + count + ")."), true);
+        return count;
+    }
+
+    private static int journalChange(CommandContext<CommandSourceStack> ctx, boolean unlock) throws CommandSyntaxException {
+        CommandSourceStack source = ctx.getSource();
+        ServerPlayer target = EntityArgument.getPlayer(ctx, "player");
+        String rawId = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "entry");
+        ResourceLocation id = ResourceLocation.tryParse(rawId);
+        if (id == null || com.OTCHIM.otchim_science.api.JournalAPI.getEntry(id) == null) {
+            source.sendFailure(Component.literal("§c[OtEvents] Запись не найдена: " + rawId));
+            return 0;
+        }
+        boolean changed = unlock
+                ? com.OTCHIM.otchim_science.api.JournalAPI.unlockEntry(target, id)
+                : com.OTCHIM.otchim_science.api.JournalAPI.lockEntry(target, id);
+        if (!changed) {
+            source.sendSuccess(() -> Component.literal(unlock
+                    ? "§e[OtEvents] Запись §f" + id + " §eуже есть в журнале игрока §e" + target.getScoreboardName() + "."
+                    : "§e[OtEvents] Записи §f" + id + " §eнет в журнале игрока §e" + target.getScoreboardName() + "."), false);
+            return 0;
+        }
+        source.sendSuccess(() -> Component.literal(unlock
+                ? "§a[OtEvents] Запись §f" + id + "§a добавлена в журнал игрока §e" + target.getScoreboardName() + "§a."
+                : "§a[OtEvents] Запись §f" + id + "§a удалена из журнала игрока §e" + target.getScoreboardName() + "§a."), true);
+        return 1;
+    }
+
+    private static int journalCreate(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        CommandSourceStack source = ctx.getSource();
+        ServerPlayer target = EntityArgument.getPlayer(ctx, "player");
+        String rawId = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "id");
+        String title = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "title");
+        String body = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "body");
+        ResourceLocation id = ResourceLocation.tryParse(rawId);
+        if (id == null) {
+            source.sendFailure(Component.literal("§c[OtEvents] Некорректный id записи: " + rawId));
+            return 0;
+        }
+        com.OTCHIM.otchim_science.api.JournalAPI.registerEntry(id, title, body);
+        com.OTCHIM.otchim_science.api.JournalAPI.unlockEntry(target, id);
+        source.sendSuccess(() -> Component.literal("§a[OtEvents] Запись §f" + id + "§a («" + title
+                + "») создана и добавлена в журнал игрока §e" + target.getScoreboardName() + "§a."), true);
         return 1;
     }
 

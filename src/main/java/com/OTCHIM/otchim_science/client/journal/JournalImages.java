@@ -11,8 +11,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Client helper for journal images: resolves markdown image paths to texture ids
- * and caches the native image size (needed to preserve aspect ratio).
+ * Client helper for journal images: resolves markdown image paths to full texture
+ * resource ids ({@code namespace:textures/...png}) and caches the native image size.
  */
 public final class JournalImages {
     private static final Map<ResourceLocation, int[]> SIZE_CACHE = new HashMap<>();
@@ -21,9 +21,11 @@ public final class JournalImages {
     }
 
     /**
-     * Parses a markdown image target into a texture {@link ResourceLocation}:
-     * {@code otchim_science:gui/journal/pic.png}, {@code textures/gui/...},
-     * {@code gui/journal/pic} and {@code pic.png} (defaults to the mod namespace) are accepted.
+     * Parses a markdown image target into a full texture resource location that the
+     * TextureManager can load (e.g. {@code otchim_science:textures/gui/journal/pic.png}).
+     * Accepted forms: {@code otchim_science:gui/journal/pic.png},
+     * {@code textures/gui/journal/pic.png}, {@code gui/journal/pic}, {@code pic.png}
+     * (defaults to the mod namespace).
      */
     @Nullable
     public static ResourceLocation parseTextureId(String raw) {
@@ -34,15 +36,23 @@ public final class JournalImages {
         if (s.isEmpty()) {
             return null;
         }
-        if (s.endsWith(".png")) {
-            s = s.substring(0, s.length() - 4);
+        String namespace = OtchimScience.MODID;
+        int colon = s.indexOf(':');
+        if (colon >= 0) {
+            namespace = s.substring(0, colon);
+            s = s.substring(colon + 1);
         }
         if (s.startsWith("textures/")) {
             s = s.substring("textures/".length());
         }
+        if (s.endsWith(".png")) {
+            s = s.substring(0, s.length() - 4);
+        }
+        if (s.isEmpty()) {
+            return null;
+        }
         try {
-            return s.contains(":") ? ResourceLocation.parse(s)
-                    : ResourceLocation.fromNamespaceAndPath(OtchimScience.MODID, s);
+            return ResourceLocation.fromNamespaceAndPath(namespace, "textures/" + s + ".png");
         } catch (Exception e) {
             return null;
         }
@@ -56,9 +66,7 @@ public final class JournalImages {
         }
         int[] dims = null;
         try {
-            ResourceLocation file = ResourceLocation.fromNamespaceAndPath(textureId.getNamespace(),
-                    "textures/" + textureId.getPath() + ".png");
-            var resource = Minecraft.getInstance().getResourceManager().getResource(file);
+            var resource = Minecraft.getInstance().getResourceManager().getResource(textureId);
             if (resource.isPresent()) {
                 try (InputStream in = resource.get().open(); NativeImage image = NativeImage.read(in)) {
                     dims = new int[]{image.getWidth(), image.getHeight()};

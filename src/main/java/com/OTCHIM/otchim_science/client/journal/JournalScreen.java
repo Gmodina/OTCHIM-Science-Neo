@@ -18,7 +18,7 @@ import java.util.List;
  */
 public class JournalScreen extends Screen {
     private static final ResourceLocation BACKGROUND =
-            ResourceLocation.fromNamespaceAndPath(OtchimScience.MODID, "gui/journal/journal_bg");
+            ResourceLocation.fromNamespaceAndPath(OtchimScience.MODID, "textures/gui/journal/journal_bg.png");
     private static final int IMAGE_W = 360;
     private static final int IMAGE_H = 232;
 

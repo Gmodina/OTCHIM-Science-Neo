@@ -186,6 +186,15 @@ public final class JournalAPI {
         return removed;
     }
 
+    /** Removes all entries from the player's journal and re-syncs the client. */
+    public static void clearEntries(ServerPlayer player) {
+        if (player == null) {
+            return;
+        }
+        player.getPersistentData().put(TAG_ENTRIES, new ListTag());
+        sync(player);
+    }
+
     /** Sends the full list of the player's unlocked entries to their client. */
     public static void sync(ServerPlayer player) {
         if (player != null) {
