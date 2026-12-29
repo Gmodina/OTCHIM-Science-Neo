@@ -1,5 +1,6 @@
 package com.OTCHIM.otchim_science.api;
 
+import com.OTCHIM.otchim_science.network.PacketJournalToast;
 import com.OTCHIM.otchim_science.network.PacketSyncJournal;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -155,6 +156,9 @@ public final class JournalAPI {
         list.add(StringTag.valueOf(id.toString()));
         data.put(TAG_ENTRIES, list);
         sync(player);
+        // 2.6.0: notify the player about the new journal entry (toast + cartographer sound)
+        JournalEntry entry = getEntry(id);
+        PacketJournalToast.sendToPlayer(player, entry != null ? entry.title() : id.toString());
         return true;
     }
 

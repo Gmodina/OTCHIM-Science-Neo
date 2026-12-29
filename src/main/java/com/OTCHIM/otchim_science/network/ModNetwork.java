@@ -38,5 +38,6 @@ public final class ModNetwork {
         registrar.playToClient(PacketScreenShake.TYPE, PacketScreenShake.STREAM_CODEC, PacketScreenShake::handle);
         registrar.playToClient(PacketSyncUnknownItems.TYPE, PacketSyncUnknownItems.STREAM_CODEC, PacketSyncUnknownItems::handle);
         registrar.playToClient(PacketSyncJournal.TYPE, PacketSyncJournal.STREAM_CODEC, PacketSyncJournal::handle);
+        registrar.playToClient(PacketJournalToast.TYPE, PacketJournalToast.STREAM_CODEC, PacketJournalToast::handle);
     }
 }
