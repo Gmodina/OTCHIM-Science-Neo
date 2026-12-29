@@ -57,6 +57,9 @@ public class OtchimScience {
         // NeoForge capabilities (energy / item handlers)
         modEventBus.addListener(ModCapabilities::register);
 
+        // Research Journal built-in entries (2.5.0)
+        com.OTCHIM.otchim_science.journal.JournalBuiltinEntries.register();
+
         modEventBus.addListener(this::commonSetup);
 
         LOGGER.info("OTCHIM Science {} initializing on NeoForge 1.21.1", Reference.VERSION);

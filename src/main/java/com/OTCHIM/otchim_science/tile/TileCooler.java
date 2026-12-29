@@ -22,7 +22,7 @@ import java.util.List;
  */
 public class TileCooler extends BlockEntity {
 
-    public static final int ENERGY_CAPACITY = 40_000;
+    public static final int ENERGY_CAPACITY = 2_000_000;
     public static final int ENERGY_PER_TICK = 20_000;
 
     private EnergyStorage energy = new EnergyStorage(ENERGY_CAPACITY, ENERGY_CAPACITY, ENERGY_CAPACITY, 0);

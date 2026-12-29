@@ -54,6 +54,8 @@ import java.util.concurrent.CompletableFuture;
  *   <li>{@code /otevents shakestop <targets>} - stop screen shake;</li>
  *   <li>{@code /otevents temarmor [player]} - give a full set of tempered iron armor;</li>
  *   <li>{@code /otevents findore} - nearest mana ore in loaded chunks;</li>
+ *   <li>{@code /otevents timefreeze <radius> <speed> <tick>} - NEW (2.3.0): chaosium shatter
+ *       (timebox + delayed Time Freeze) around the caller, excluding the caller;</li>
  *   <li>{@code /unknown hide|reveal [item] | sync | list} - hidden ("unknown") item types;</li>
  *   <li>{@code /otchim islands [radius]} - NEW (user request 2026-12-20): list island
  *       coordinates of the archipelago biome source around the caller for the current seed.</li>
@@ -98,7 +100,12 @@ public final class ModCommands {
                         .then(Commands.argument("target", EntityArgument.player())
                                 .executes(ctx -> giveTemperedArmor(ctx.getSource(), EntityArgument.getPlayer(ctx, "target")))))
                 .then(Commands.literal("findore")
-                        .executes(ModCommands::findOre)));
+                        .executes(ModCommands::findOre))
+                .then(Commands.literal("timefreeze")
+                        .then(Commands.argument("radius", com.mojang.brigadier.arguments.DoubleArgumentType.doubleArg(0.5, 256.0))
+                                .then(Commands.argument("speed", com.mojang.brigadier.arguments.DoubleArgumentType.doubleArg(0.01, 100.0))
+                                        .then(Commands.argument("tick", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 72000))
+                                                .executes(ModCommands::timeFreeze))))));
     }
 
     private static int shake(CommandContext<CommandSourceStack> ctx, boolean timed) throws CommandSyntaxException {
@@ -215,6 +222,32 @@ public final class ModCommands {
         source.sendFailure(Component.literal(
                 "§c[OtEvents] Руда мана-кристалла не найдена в загруженных чанках. Попробуй загрузить больше территории."));
         return 0;
+    }
+
+    // ==========================================
+    // /otevents timefreeze <radius> <speed> <tick>
+    // ==========================================
+
+    private static int timeFreeze(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        CommandSourceStack source = ctx.getSource();
+        double radius = com.mojang.brigadier.arguments.DoubleArgumentType.getDouble(ctx, "radius");
+        double speed = com.mojang.brigadier.arguments.DoubleArgumentType.getDouble(ctx, "speed");
+        int ticks = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "tick");
+        ServerLevel level = source.getLevel();
+        net.minecraft.world.entity.Entity excluded = source.getEntity();
+
+        boolean scheduled = com.OTCHIM.otchim_science.api.TimeFreezeAPI.triggerChaosiumShatter(
+                level, source.getPosition(), radius, speed, ticks, excluded);
+
+        if (!scheduled) {
+            source.sendFailure(Component.literal("§c[OtEvents] Не удалось запустить разлом хаосия."));
+            return 0;
+        }
+        String who = excluded != null ? excluded.getScoreboardName() : "все";
+        source.sendSuccess(() -> Component.literal("§b[OtEvents] Разлом хаосия: timebox R=" + radius
+                + ", скорость=" + speed + ", " + ticks + " тиков; заморозка всех в радиусе " + radius
+                + " блоков (исключение: " + who + ")."), true);
+        return 1;
     }
 
     // ==========================================

@@ -29,6 +29,13 @@ public abstract class MixinMouseHandlerChaosInvert {
 
     @Inject(method = "turnPlayer", at = @At("HEAD"), cancellable = true)
     private void otchim$invertMouseNearChaosNode(double movementTime, CallbackInfo ci) {
+        // Time Freeze: block camera rotation completely
+        if (com.OTCHIM.otchim_science.client.TimeFreezeClientHandler.isFrozen()) {
+            this.accumulatedDX = 0.0;
+            this.accumulatedDY = 0.0;
+            ci.cancel();
+            return;
+        }
         if (this.minecraft.player == null || !ChaosClientHandler.isNearChaosNode(this.minecraft.player, 5.0)) {
             return;
         }

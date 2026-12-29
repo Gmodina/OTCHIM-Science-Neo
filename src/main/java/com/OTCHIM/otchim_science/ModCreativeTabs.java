@@ -41,6 +41,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.MEDIUM_MANA_BATTERY.get());
                         output.accept(ModItems.LARGE_MANA_BATTERY.get());
                         output.accept(ModItems.LEAD_CASE.get());
+                        output.accept(ModItems.RESEARCH_JOURNAL.get());
                         // Mana crystals: three variants (min / mid / max flux)
                         output.accept(ItemManaCrystal.createCrystal(ItemManaCrystal.MIN_FLUX));
                         output.accept(ItemManaCrystal.createCrystal((ItemManaCrystal.MIN_FLUX + ItemManaCrystal.MAX_FLUX) / 2));

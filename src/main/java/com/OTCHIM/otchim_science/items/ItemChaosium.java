@@ -138,6 +138,20 @@ public class ItemChaosium extends Item {
         }
     }
 
+    public static int getSaturation(ItemStack stack) {
+        if (stack.isEmpty() || !(stack.getItem() instanceof ItemChaosium)) {
+            return 0;
+        }
+        return stack.getOrDefault(com.OTCHIM.otchim_science.ModDataComponents.CHAOSIUM_SATURATION.get(), 0);
+    }
+
+    public static void setSaturation(ItemStack stack, int saturation) {
+        if (stack.isEmpty() || !(stack.getItem() instanceof ItemChaosium)) {
+            return;
+        }
+        stack.set(com.OTCHIM.otchim_science.ModDataComponents.CHAOSIUM_SATURATION.get(), net.minecraft.util.Mth.clamp(saturation, 0, 10000));
+    }
+
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.literal("§4Элемент Судного Дня."));

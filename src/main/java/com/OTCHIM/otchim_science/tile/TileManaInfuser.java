@@ -3,6 +3,7 @@ package com.OTCHIM.otchim_science.tile;
 import com.OTCHIM.otchim_science.ModBlockEntities;
 import com.OTCHIM.otchim_science.config.InfuserConfig;
 import com.OTCHIM.otchim_science.config.InfuserRecipe;
+import com.OTCHIM.otchim_science.items.ItemChaosium;
 import com.OTCHIM.otchim_science.mana.IManaBatteryItem;
 import com.OTCHIM.otchim_science.mana.ManaManager;
 import net.minecraft.core.BlockPos;
@@ -13,6 +14,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -144,6 +146,8 @@ public class TileManaInfuser extends BlockEntity {
             if (this.timer <= 0) {
                 if (inputStack.getItem() instanceof IManaBatteryItem battery) {
                     chargeBattery(battery, inputStack);
+                } else if (inputStack.getItem() instanceof ItemChaosium) {
+                    chargeChaosium(inputStack);
                 } else {
                     processRecipe(inputStack, outputStack);
                 }
@@ -160,6 +164,23 @@ public class TileManaInfuser extends BlockEntity {
         if (currentFlux < maxFlux) {
             int chargeAmount = (int) this.fluxPerIngot;
             battery.setCurrentFlux(inputStack, Math.min(maxFlux, currentFlux + chargeAmount));
+            inventory.setStackInSlot(0, inputStack);
+        }
+    }
+
+    private void chargeChaosium(ItemStack inputStack) {
+        int sat = ItemChaosium.getSaturation(inputStack);
+        int add = (int) this.fluxPerIngot;
+        sat += add;
+        if (sat >= 10000) {
+            inventory.setStackInSlot(0, ItemStack.EMPTY);
+            if (level instanceof ServerLevel serverLevel) {
+                com.OTCHIM.otchim_science.api.TimeFreezeAPI.triggerChaosiumShatter(serverLevel, worldPosition);
+            }
+            level.explode(null, worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5,
+                    2.0F, Level.ExplosionInteraction.BLOCK);
+        } else {
+            ItemChaosium.setSaturation(inputStack, sat);
             inventory.setStackInSlot(0, inputStack);
         }
     }

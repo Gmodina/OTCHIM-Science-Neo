@@ -19,6 +19,7 @@ import com.OTCHIM.otchim_science.items.ItemLuminiumBullet;
 import com.OTCHIM.otchim_science.items.ItemManaBattery;
 import com.OTCHIM.otchim_science.items.ItemManaCrystal;
 import com.OTCHIM.otchim_science.items.ItemPendantCase;
+import com.OTCHIM.otchim_science.items.ItemResearchJournal;
 import com.OTCHIM.otchim_science.items.ItemSylvariumIngot;
 import com.OTCHIM.otchim_science.items.ItemUnknown;
 import net.minecraft.world.item.ArmorItem;
@@ -64,6 +65,9 @@ public final class ModItems {
             () -> new ItemManaBattery(new Item.Properties().stacksTo(1), ItemManaBattery.Tier.LARGE));
     public static final DeferredItem<ItemLeadCase> LEAD_CASE = ITEMS.register("lead_case",
             () -> new ItemLeadCase(new Item.Properties().stacksTo(1)));
+    /** New mechanic (2.5.0): Research Journal — opens the per-player journal UI. */
+    public static final DeferredItem<ItemResearchJournal> RESEARCH_JOURNAL = ITEMS.register("research_journal",
+            () -> new ItemResearchJournal(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<ItemUnknown> UNKNOWN_ITEM = ITEMS.register("unknown_item",
             () -> new ItemUnknown(new Item.Properties()));
 

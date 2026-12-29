@@ -32,9 +32,11 @@ public final class ModNetwork {
         registrar.playToServer(PacketInfuserSettings.TYPE, PacketInfuserSettings.STREAM_CODEC, PacketInfuserSettings::handle);
         registrar.playToServer(PacketActivateGravityWell.TYPE, PacketActivateGravityWell.STREAM_CODEC, PacketActivateGravityWell::handle);
         registrar.playToServer(PacketSwitchGameMode.TYPE, PacketSwitchGameMode.STREAM_CODEC, PacketSwitchGameMode::handle);
+        registrar.playToServer(PacketRequestJournal.TYPE, PacketRequestJournal.STREAM_CODEC, PacketRequestJournal::handle);
 
         // Server -> client
         registrar.playToClient(PacketScreenShake.TYPE, PacketScreenShake.STREAM_CODEC, PacketScreenShake::handle);
         registrar.playToClient(PacketSyncUnknownItems.TYPE, PacketSyncUnknownItems.STREAM_CODEC, PacketSyncUnknownItems::handle);
+        registrar.playToClient(PacketSyncJournal.TYPE, PacketSyncJournal.STREAM_CODEC, PacketSyncJournal::handle);
     }
 }

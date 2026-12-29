@@ -1,5 +1,6 @@
 package com.OTCHIM.otchim_science.block;
 
+import com.OTCHIM.otchim_science.items.ItemManaCrystal;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -77,6 +78,10 @@ public class BlockManaOre extends Block {
                 }
             }
             // Stage 4: silk touch -> spawn 1 random Mana Crystal stack (ItemManaCrystal.createRandomCrystal)
+            if (silk) {
+                ItemStack crystal = ItemManaCrystal.createRandomCrystal();
+                Block.popResource(level, pos, crystal);
+            }
         }
     }
 }

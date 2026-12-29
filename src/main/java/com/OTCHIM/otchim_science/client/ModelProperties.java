@@ -2,6 +2,7 @@ package com.OTCHIM.otchim_science.client;
 
 import com.OTCHIM.otchim_science.ModItems;
 import com.OTCHIM.otchim_science.OtchimScience;
+import com.OTCHIM.otchim_science.items.ItemChaosium;
 import com.OTCHIM.otchim_science.items.ItemSylvariumIngot;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
@@ -43,19 +44,19 @@ public final class ModelProperties {
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
-            // Chaotic glitching Chaosium Shard texture
+            // Chaotic glitching Chaosium Shard texture (speeds up with saturation)
             ItemProperties.register(ModItems.CHAOSIUM_SHARD.get(), CHAOSIUM_FRAME, (stack, level, entity, seed) -> {
+                int saturation = ItemChaosium.getSaturation(stack);
                 long time = System.currentTimeMillis();
+                long interval = Math.max(25, 400 - (long) (375.0 * ((double) saturation / 10000.0)));
                 int frame;
-                // 20% chance of a "glitch": a fully random frame
-                if (GLITCH_RANDOM.nextInt(100) < 20) {
+                if (GLITCH_RANDOM.nextInt(100) < (20 + (int)(60.0 * ((double) saturation / 10000.0)))) {
                     frame = GLITCH_RANDOM.nextInt(GLITCH_FRAMES);
-                    // 5% chance to show the "broken" frame (index 5)
-                    if (GLITCH_RANDOM.nextInt(100) < 5) {
+                    if (GLITCH_RANDOM.nextInt(100) < (5 + (int)(20.0 * ((double) saturation / 10000.0)))) {
                         frame = 5;
                     }
                 } else {
-                    frame = (int) ((time / 400) % GLITCH_FRAMES);
+                    frame = (int) ((time / interval) % GLITCH_FRAMES);
                 }
                 return (float) frame;
             });

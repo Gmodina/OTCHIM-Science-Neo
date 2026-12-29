@@ -17,6 +17,10 @@ public final class ModMobEffects {
     public static final DeferredHolder<MobEffect, MobEffect> CHAOS_VISION = MOB_EFFECTS.register(
             "chaos_vision", () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0x8A2BE2) {});
 
+    /** New mechanic (2.2.0): Time Freeze — fully immobilizes the player while active. */
+    public static final DeferredHolder<MobEffect, MobEffect> TIME_FREEZE = MOB_EFFECTS.register(
+            "time_freeze", () -> new MobEffect(MobEffectCategory.HARMFUL, 0x66D9FF) {});
+
     private ModMobEffects() {
     }
 }

@@ -41,6 +41,9 @@ public final class ClientKeyMappings {
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
+        if (TimeFreezeClientHandler.isFrozen()) {
+            return;
+        }
         Minecraft mc = Minecraft.getInstance();
         while (openGuiKey != null && openGuiKey.consumeClick()) {
             if (mc.player != null) {

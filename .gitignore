@@ -32,6 +32,10 @@ bin/
 ### Mac OS ###
 .DS_Store
 
+### AI Agent Guidelines ###
+AGENT.md
+
+
 ### Minecraft Modding ###
 run/
 !**/src/**/run/

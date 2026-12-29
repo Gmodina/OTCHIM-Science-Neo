@@ -7,8 +7,10 @@
   ],
   "client": [
     "MixinItemRendererUnknownModel",
+    "MixinKeyboardHandlerFreeze",
     "MixinLivingEntityRendererBeamGunPose",
-    "MixinMouseHandlerChaosInvert"
+    "MixinMouseHandlerChaosInvert",
+    "MixinSoundEngineFreeze"
   ],
   "injectors": {
     "defaultRequire": 1

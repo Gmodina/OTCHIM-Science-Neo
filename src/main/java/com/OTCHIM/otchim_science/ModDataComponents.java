@@ -33,6 +33,12 @@ public final class ModDataComponents {
                     .persistent(LeadCaseContent.CODEC)
                     .networkSynchronized(LeadCaseContent.STREAM_CODEC));
 
+    /** Mana saturation stored in a Chaosium Shard (0..10000). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CHAOSIUM_SATURATION =
+            COMPONENTS.registerComponentType("chaosium_saturation", builder -> builder
+                    .persistent(Codec.INT)
+                    .networkSynchronized(ByteBufCodecs.VAR_INT));
+
     private ModDataComponents() {
     }
 }
